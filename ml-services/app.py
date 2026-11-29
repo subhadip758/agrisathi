@@ -1,11 +1,9 @@
+import os
 import spaces
 import gradio as gr
-from api.routes.plantguard import router as plantguard_router
-from kb.seed import seed_knowledge_base
+import uvicorn
+from api.app import app as fastapi_app
 from pipeline.inference import get_engine
-
-seed_knowledge_base()
-get_engine()
 
 @spaces.GPU
 def check_gpu_status():
@@ -18,28 +16,8 @@ with gr.Blocks(title="AgriSathi PlantGuard ML Service") as demo:
     status_out = gr.Textbox(label="Status")
     status_btn.click(fn=check_gpu_status, outputs=status_out)
 
-app, _, _ = demo.launch(
-    server_name="0.0.0.0",
-    prevent_thread_lock=True,
-    show_error=True,
-)
-fastapi_target = getattr(demo, "server_app", None) or app
-before_count = len(fastapi_target.router.routes)
+app = gr.mount_gradio_app(fastapi_app, demo, path="/ui")
 
-@fastapi_target.get("/health")
-def health():
-    engine = get_engine()
-    return {
-        "status": "ok",
-        "service": "PlantGuard AI — AgriSathi ML & Advisory Service",
-        "models_loaded": engine.is_ready(),
-        "device": str(engine.device),
-    }
-
-fastapi_target.include_router(plantguard_router)
-
-# Ensure /health and /api/v1/* match before Gradio's catch-all UI route
-new_routes = fastapi_target.router.routes[before_count:]
-fastapi_target.router.routes[:] = new_routes + fastapi_target.router.routes[:before_count]
-
-demo.block_thread()
+if __name__ == "__main__":
+    port = int(os.environ.get("GRADIO_SERVER_PORT", os.environ.get("PORT", "7861")))
+    uvicorn.run(app, host="0.0.0.0", port=port)
