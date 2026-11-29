@@ -217,12 +217,12 @@ export default function App() {
     setLoginError('');
     setLoggingIn(true);
     try {
-      const res = await fetch('/api/v1/admin/login', {
+      const res = await fetch(`${API_BASE}/admin/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: loginEmail.trim(), password: loginPassword }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.token) {
         setLoginError(data.error || 'Authentication failed');
         return;

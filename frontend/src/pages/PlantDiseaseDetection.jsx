@@ -271,8 +271,8 @@ export default function PlantDiseaseDetection() {
               </div>
               <div className="flex flex-wrap gap-1 max-w-xs">
                 {supportedCrops.map((c) => (
-                  <span key={c.slug} className="bg-emerald-950/50 px-2 py-0.5 rounded-full">
-                    {c.name}
+                  <span key={c.slug || c.crop_slug} className="bg-emerald-950/50 px-2 py-0.5 rounded-full">
+                    {typeof c.name === 'object' ? (c.name[language] || c.name.en || c.slug || c.crop_slug) : c.name}
                   </span>
                 ))}
               </div>
@@ -412,7 +412,9 @@ export default function PlantDiseaseDetection() {
                 >
                   <option value="">{txt.selectAuto}</option>
                   {supportedCrops.map((c) => (
-                    <option key={c.slug} value={c.slug}>{c.name}</option>
+                    <option key={c.slug || c.crop_slug} value={c.slug || c.crop_slug}>
+                      {typeof c.name === 'object' ? (c.name[language] || c.name.en || c.slug || c.crop_slug) : c.name}
+                    </option>
                   ))}
                   <option value="__other__">{txt.otherCropOption}</option>
                 </select>
@@ -1147,7 +1149,7 @@ export default function PlantDiseaseDetection() {
               <div key={item.request_id || idx} className="p-3 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-between gap-3 text-xs">
                 <div>
                   <div className="font-bold text-gray-900 capitalize">
-                    {item.crop_name || item.crop_slug || 'Plant'} — {item.disease_name || item.disease_slug || item.pipeline_outcome}
+                    {(typeof item.crop_name === 'object' && item.crop_name ? (item.crop_name[language] || item.crop_name.en) : item.crop_name) || item.crop_slug || 'Plant'} — {(typeof item.disease_name === 'object' && item.disease_name ? (item.disease_name[language] || item.disease_name.en) : item.disease_name) || item.disease_slug || item.pipeline_outcome}
                   </div>
                   <div className="text-gray-500 mt-0.5">
                     {item.source === 'chatbot' || item.source === 'chatbot_learned' ? '🤖 Chatbot' : '🔬 Plant Doctor'}

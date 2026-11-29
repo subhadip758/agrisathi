@@ -43,6 +43,7 @@ def api_kb_crops(lang: str = "en"):
         return json.dumps({
             "crops": [
                 {
+                    "slug": c.slug,
                     "crop_slug": c.slug,
                     "name": c.names_i18n.get(lang) or c.common_name,
                     "names_i18n": c.names_i18n,
