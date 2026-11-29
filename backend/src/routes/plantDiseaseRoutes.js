@@ -18,23 +18,13 @@ const upload = multer({
   },
 });
 
-router.get('/health', controller.proxyGet('/health'));
+router.get('/health', controller.getHealth);
 router.get('/history', protect, controller.getHistory);
-router.get('/kb/crops', controller.proxyGet('/api/v1/kb/crops'));
+router.get('/kb/crops', controller.getKbCrops);
 router.get('/kb/datasets', controller.proxyGet('/api/v1/kb/datasets'));
 router.get('/kb/models', controller.proxyGet('/api/v1/kb/models'));
 router.get('/kb/sources', controller.proxyGet('/api/v1/kb/sources'));
-router.get('/kb/diseases/:cropSlug', async (req, res) => {
-  const qs = new URLSearchParams(req.query).toString();
-  const mlBase = (process.env.ML_SERVICE_URL || 'http://localhost:8000').replace(/\/$/, '');
-  try {
-    const r = await fetch(`${mlBase}/api/v1/kb/diseases/${encodeURIComponent(req.params.cropSlug)}${qs ? `?${qs}` : ''}`);
-    const d = await r.json();
-    res.status(r.status).json(d);
-  } catch (err) {
-    res.status(502).json({ status: 'error', message: err.message });
-  }
-});
+router.get('/kb/diseases/:cropSlug', controller.getKbDiseases);
 
 router.post('/diagnose', protect, upload.single('image'), controller.diagnoseSingle);
 router.post(

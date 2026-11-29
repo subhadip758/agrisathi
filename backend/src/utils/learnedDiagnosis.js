@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const PlantImage = require('../models/PlantImage');
 const ApprovedDatasetSample = require('../models/ApprovedDatasetSample');
 const DiseaseFeedback = require('../models/DiseaseFeedback');
+const { mlPushApprovedSample } = require('./mlClient');
 
 const ML_BASE_URL = process.env.ML_SERVICE_URL || 'http://127.0.0.1:8001';
 const DATASET_DIR = path.join(__dirname, '../../data/approved_dataset');
@@ -84,27 +85,17 @@ function writeSampleToLocalDataset(sample, imageBuffer) {
 
 async function pushSampleToMlService(sample, imageBuffer) {
   try {
-    const form = new FormData();
-    form.append('sample_id', sample.sampleId);
-    form.append('crop_slug', sample.cropSlug);
-    form.append('disease_slug', sample.diseaseSlug);
-    form.append('crop_label', sample.cropLabel || sample.cropSlug);
-    form.append('disease_label', sample.diseaseLabel || sample.diseaseSlug);
-    form.append('image_sha256', sample.imageSha256);
-    form.append('split', sample.split || 'train');
-    if (imageBuffer && Buffer.isBuffer(imageBuffer)) {
-      const blob = new Blob([imageBuffer], { type: sample.imageMimeType || 'image/jpeg' });
-      form.append('image', blob, `${sample.imageSha256}.jpg`);
-    }
-    const resp = await fetch(`${ML_BASE_URL}/api/v1/learning/approved-sample`, {
-      method: 'POST',
-      body: form,
-      signal: AbortSignal.timeout(10000),
+    const data = await mlPushApprovedSample(ML_BASE_URL, {
+      sampleId: sample.sampleId,
+      cropSlug: sample.cropSlug,
+      diseaseSlug: sample.diseaseSlug,
+      cropLabel: sample.cropLabel || sample.cropSlug,
+      diseaseLabel: sample.diseaseLabel || sample.diseaseSlug,
+      imageSha256: sample.imageSha256,
+      split: sample.split || 'train',
+      imageBuffer,
+      imageMimeType: sample.imageMimeType,
     });
-    if (!resp.ok) {
-      return { ok: false, status: resp.status };
-    }
-    const data = await resp.json();
     return { ok: true, data };
   } catch (err) {
     console.warn('ML service sync warning:', err.message);

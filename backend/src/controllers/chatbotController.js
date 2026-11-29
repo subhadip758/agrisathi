@@ -7,6 +7,7 @@ const chatbotService = require('../services/chatbotService');
 const inMemoryStore = require('../utils/inMemoryStore');
 const { appendHistory } = require('./plantDiseaseController');
 const { saveUploadedPlantImage, findLearnedMatchBySha256 } = require('../utils/learnedDiagnosis');
+const { mlKbCrops, mlDiagnoseSingle } = require('../utils/mlClient');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
 
 const ML_BASE_URL = (process.env.ML_SERVICE_URL || 'http://localhost:8000').replace(/\/$/, '');
@@ -51,17 +52,12 @@ function normalizeLang(raw) {
 
 async function fetchAvailableCrops() {
   try {
-    const resp = await fetch(`${ML_BASE_URL}/api/v1/kb/crops`, {
-      signal: AbortSignal.timeout(4000),
-    });
-    if (resp.ok) {
-      const data = await resp.json();
-      if (Array.isArray(data?.crops) && data.crops.length > 0) {
-        return data.crops.map((c) => ({
-          crop_slug: c.crop_slug || c.slug,
-          name: c.name || { en: c.crop_slug || c.slug },
-        }));
-      }
+    const data = await mlKbCrops(ML_BASE_URL, 'en');
+    if (Array.isArray(data?.crops) && data.crops.length > 0) {
+      return data.crops.map((c) => ({
+        crop_slug: c.crop_slug || c.slug,
+        name: c.names_i18n || c.name || { en: c.crop_slug || c.slug },
+      }));
     }
   } catch (_) {}
   return SUPPORTED_CROPS_FALLBACK;
@@ -464,28 +460,14 @@ exports.sendMessageWithImage = asyncHandler(async (req, res, next) => {
     }
 
     // Call real PlantGuard ML service on the actual uploaded image bytes
-    const form = new FormData();
-    const blob = new Blob([req.file.buffer], { type: req.file.mimetype || 'image/jpeg' });
-    form.append('image', blob, req.file.originalname || 'plant_leaf.jpg');
-    form.append('lang', lang);
-    form.append(
-      'context_json',
-      JSON.stringify({
+    const mlResult = await mlDiagnoseSingle(ML_BASE_URL, {
+      file: req.file,
+      lang,
+      contextJson: JSON.stringify({
         crop_hint: cropHint,
         farmer_context: context?.farmerContext || {},
-      })
-    );
-
-    const mlResp = await fetch(`${ML_BASE_URL}/api/v1/diagnose`, {
-      method: 'POST',
-      body: form,
-      signal: AbortSignal.timeout(25000),
+      }),
     });
-
-    const mlResult = await mlResp.json();
-    if (!mlResp.ok) {
-      throw new Error(mlResult?.detail || mlResult?.message || 'Disease detection service error');
-    }
 
     const fallbackOutcomes = new Set([
       'UNSUPPORTED_CROP',

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 
 const TOKEN_KEY = 'agrisathi_admin_token';
+const API_BASE = (import.meta.env.VITE_API_URL || 'https://agrisathi-backend-juhg.onrender.com/api/v1').replace(/\/$/, '');
 
 async function adminFetch(path, options = {}) {
   const token = localStorage.getItem(TOKEN_KEY);
@@ -29,7 +30,7 @@ async function adminFetch(path, options = {}) {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
-  const res = await fetch(`/api/v1/admin${path}`, { ...options, headers });
+  const res = await fetch(`${API_BASE}/admin${path}`, { ...options, headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(data.error || data.message || `Request failed (${res.status})`);

@@ -10,6 +10,14 @@ const {
   commitApprovedFeedbackToDataset,
   findLearnedMatchBySha256,
 } = require('../utils/learnedDiagnosis');
+const {
+  mlHealth,
+  mlKbCrops,
+  mlKbDiseases,
+  mlDiagnoseSingle,
+  mlDiagnoseMultiView,
+  mlCompareFollowup,
+} = require('../utils/mlClient');
 
 const ML_BASE_URL = (process.env.ML_SERVICE_URL || 'http://localhost:8000').replace(/\/$/, '');
 const HISTORY_FILE = path.join(__dirname, '../../data/plant_disease_history.json');
@@ -164,11 +172,11 @@ exports.diagnoseSingle = async (req, res, next) => {
       return res.status(200).json(learnedResult);
     }
 
-    const result = await forwardMultipart(
-      '/api/v1/diagnose',
-      { lang, context_json: req.body.context_json || '' },
-      { image: req.file }
-    );
+    const result = await mlDiagnoseSingle(ML_BASE_URL, {
+      file: req.file,
+      lang,
+      contextJson: req.body.context_json || '',
+    });
     result.image_sha256 = imageSha256;
     if (result.request_id && mongoose.connection.readyState === 1) {
       await PlantImage.updateOne({ imageSha256 }, { $set: { requestId: result.request_id } }).catch(() => {});
@@ -219,15 +227,13 @@ exports.diagnoseMultiView = async (req, res) => {
       return res.status(200).json(buildLearnedPlantGuardResponse(learned, imageSha256, lang));
     }
 
-    const result = await forwardMultipart(
-      '/api/v1/diagnose/multi-view',
-      { lang, context_json: req.body.context_json || '' },
-      {
-        closeup_leaf: closeup,
-        whole_plant: req.files?.whole_plant?.[0],
-        leaf_underside: req.files?.leaf_underside?.[0],
-      }
-    );
+    const result = await mlDiagnoseMultiView(ML_BASE_URL, {
+      closeup,
+      wholePlant: req.files?.whole_plant?.[0],
+      leafUnderside: req.files?.leaf_underside?.[0],
+      lang,
+      contextJson: req.body.context_json || '',
+    });
     result.image_sha256 = imageSha256;
     return res.status(200).json(result);
   } catch (err) {
@@ -245,18 +251,43 @@ exports.compareFollowup = async (req, res) => {
         message: 'Both baseline_image and followup_image are required.',
       });
     }
-    const result = await forwardMultipart(
-      '/api/v1/followup/compare',
-      {
-        days_elapsed: req.body.days_elapsed || '',
-        treatment_applied: req.body.treatment_applied || '',
-        lang: req.body.lang || 'en',
-      },
-      { baseline_image: baseline, followup_image: followup }
-    );
+    const result = await mlCompareFollowup(ML_BASE_URL, {
+      baseline,
+      followup,
+      daysElapsed: req.body.days_elapsed || '',
+      treatmentApplied: req.body.treatment_applied || '',
+      lang: req.body.lang || 'en',
+    });
     return res.status(200).json(result);
   } catch (err) {
     return res.status(err.status || 502).json({ status: 'error', message: err.message });
+  }
+};
+
+exports.getHealth = async (req, res) => {
+  try {
+    const data = await mlHealth(ML_BASE_URL);
+    return res.status(200).json(data);
+  } catch (err) {
+    return res.status(502).json({ status: 'error', message: `ML service unreachable: ${err.message}` });
+  }
+};
+
+exports.getKbCrops = async (req, res) => {
+  try {
+    const data = await mlKbCrops(ML_BASE_URL, req.query.lang || 'en');
+    return res.status(200).json(data);
+  } catch (err) {
+    return res.status(502).json({ status: 'error', message: `ML service unreachable: ${err.message}` });
+  }
+};
+
+exports.getKbDiseases = async (req, res) => {
+  try {
+    const data = await mlKbDiseases(ML_BASE_URL, req.params.cropSlug, req.query.lang || 'en', req.query.state || '');
+    return res.status(200).json(data);
+  } catch (err) {
+    return res.status(502).json({ status: 'error', message: `ML service unreachable: ${err.message}` });
   }
 };
 
