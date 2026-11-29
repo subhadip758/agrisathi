@@ -1,3 +1,5 @@
+import os
+os.environ["PLANTGUARD_FORCE_CPU"] = "1"
 import base64
 import json
 import spaces

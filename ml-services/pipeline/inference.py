@@ -1,4 +1,5 @@
 import csv
+import os
 from datetime import datetime, timezone
 import hashlib
 import io
@@ -95,7 +96,8 @@ def _hamming_distance_hex(h1: Optional[str], h2: Optional[str]) -> int:
 
 class PlantGuardEngine:
     def __init__(self):
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        force_cpu = os.environ.get("PLANTGUARD_FORCE_CPU", "").lower() in {"1", "true", "yes"}
+        self.device = torch.device("cpu") if force_cpu else torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.stages: Dict[str, LoadedStageModel] = {}
         self.active_meta: Dict[str, Any] = {}
         self.learned_samples: List[Dict[str, Any]] = []
