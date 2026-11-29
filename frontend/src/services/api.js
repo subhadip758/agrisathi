@@ -1,12 +1,17 @@
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import {
+  getApiBaseUrl,
+  getMlApiBaseUrl,
+  isCapacitorNative,
+  probeAndSelectReachableHost,
+} from '../utils/serverConfig';
 
 // Create axios instance for backend API
 const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL || 'https://fruity-towns-sink.loca.lt/api/v1',
+  baseURL: getApiBaseUrl(),
   timeout: 120000, 
   headers: {
-    'Content-Type': 'application/json',
     'Bypass-Tunnel-Reminder': 'true',
     'localtunnel-bypass-https': 'true',
     'ngrok-skip-browser-warning': 'true'
@@ -15,16 +20,19 @@ const api = axios.create({
 
 // Create axios instance for ML API
 export const mlApi = axios.create({
-  baseURL: process.env.REACT_APP_ML_API_URL || 'http://localhost:8000/api',
+  baseURL: getMlApiBaseUrl(),
   timeout: 120000, 
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Request interceptor to add token
+// Request interceptor to add token and keep native APK baseURL synced
 api.interceptors.request.use(
   (config) => {
+    if (isCapacitorNative()) {
+      config.baseURL = getApiBaseUrl();
+    }
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -41,83 +49,74 @@ api.interceptors.response.use(
   (response) => {
     return response;
   },
-  (error) => {
+  async (error) => {
+    const config = error.config;
+    if (error.request && !error.response && config && !config._retriedFallback) {
+      config._retriedFallback = true;
+      if (isCapacitorNative()) {
+        const discoveredHost = await probeAndSelectReachableHost();
+        if (discoveredHost) {
+          const nextBase = `http://${discoveredHost}:5180/api/v1`;
+          api.defaults.baseURL = nextBase;
+          mlApi.defaults.baseURL = `http://${discoveredHost}:8000/api`;
+          try {
+            return await api.request({ ...config, baseURL: nextBase });
+          } catch (retryErr) {
+            error = retryErr;
+          }
+        }
+      } else {
+        const fallbackBase =
+          config.baseURL === '/api/v1'
+            ? 'http://localhost:5180/api/v1'
+            : '/api/v1';
+        try {
+          return await api.request({ ...config, baseURL: fallbackBase });
+        } catch (retryErr) {
+          error = retryErr;
+        }
+      }
+    }
+
+    // Background/polling calls pass { silent: true } so failed background sync never spams user toasts
+    if (config?.silent) {
+      return Promise.reject(error);
+    }
+
     if (error.response) {
       const { status, data } = error.response;
 
-      // Handle specific error codes
       switch (status) {
         case 401:
-          // Unauthorized - token expired or invalid
           localStorage.removeItem('token');
-          window.location.href = '/login';
-          toast.error('Session expired. Please login again.');
+          toast.error('Session expired. Please login again.', { toastId: 'auth-expired' });
           break;
 
         case 403:
-          // Forbidden
-          toast.error(data.message || 'You do not have permission to perform this action.');
+          toast.error(data.message || 'You do not have permission to perform this action.', { toastId: 'auth-forbidden' });
           break;
 
         case 404:
-          // Not found
           toast.error(data.message || 'Resource not found.');
           break;
 
         case 429:
-          // Too many requests
-          toast.error(data.message || 'Too many requests. Please try again later.');
+          toast.error(data.message || 'Too many requests. Please try again later.', { toastId: 'rate-limit' });
           break;
 
         case 500:
-          // Server error
-          toast.error(data.message || 'Server error. Please try again later.');
+          toast.error(data.message || 'Server error. Please try again later.', { toastId: 'server-error' });
           break;
 
         default:
-          // Other errors
           if (data.message) {
             toast.error(data.message);
           }
       }
     } else if (error.request) {
-      // Request made but no response received
-      toast.error('Network error. Please check your internet connection.');
+      toast.error('Network error. Please check your connection.', { toastId: 'agrisathi-network-error' });
     } else {
-      // Something else happened
-      toast.error('An unexpected error occurred.');
-    }
-
-    return Promise.reject(error);
-  }
-);
-
-// ML API request interceptor
-mlApi.interceptors.request.use(
-  (config) => {
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
-
-// ML API response interceptor
-mlApi.interceptors.response.use(
-  (response) => {
-    return response;
-  },
-  (error) => {
-    if (error.response) {
-      const { status, data } = error.response;
-      
-      if (status === 500) {
-        toast.error('ML service error. Please try again later.');
-      } else if (data.message) {
-        toast.error(data.message);
-      }
-    } else {
-      toast.error('ML service is unavailable.');
+      toast.error('An unexpected error occurred.', { toastId: 'agrisathi-unexpected-error' });
     }
 
     return Promise.reject(error);
@@ -127,7 +126,7 @@ mlApi.interceptors.response.use(
 // Helper function to handle file uploads
 export const uploadFile = (endpoint, formData) => {
   return api.post(endpoint, formData, {
-    timeout: 120000 // 2 minutes for file uploads
+    timeout: 120000
   });
 };
 
@@ -136,7 +135,7 @@ export const downloadFile = async (endpoint, filename) => {
   try {
     const response = await api.get(endpoint, {
       responseType: 'blob',
-      timeout: 120000 // 2 minutes for downloads
+      timeout: 120000
     });
 
     const url = window.URL.createObjectURL(new Blob([response.data]));
@@ -152,7 +151,6 @@ export const downloadFile = async (endpoint, filename) => {
   }
 };
 
-// Helper function to handle API errors
 export const handleApiError = (error) => {
   if (error.response) {
     return error.response.data.message || 'An error occurred';
@@ -163,7 +161,6 @@ export const handleApiError = (error) => {
   }
 };
 
-// Helper function to format API response
 export const formatApiResponse = (response) => {
   if (response.data) {
     return response.data;
@@ -171,5 +168,4 @@ export const formatApiResponse = (response) => {
   return response;
 };
 
-// Export configured axios instance
 export default api;

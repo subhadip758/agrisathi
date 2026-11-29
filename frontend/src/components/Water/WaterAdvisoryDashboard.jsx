@@ -4,6 +4,9 @@ import { Droplet, AlertTriangle, ThumbsUp, History, Trash2 } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext';
 import waterTranslations from '../../i18n/water';
 import ActionToolbar from '../common/ActionToolbar';
+import api from '../../services/api';
+import dataBridgeService from '../../services/dataBridgeService';
+import { saveFarmerSectionInput } from '../../utils/farmerContextStore';
 
 ChartJS.register(ArcElement, CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend);
 
@@ -105,10 +108,8 @@ const WaterAdvisoryDashboard = () => {
 
   const loadWaterHistory = async () => {
     try {
-      const response = await fetch('http://localhost:5180/api/v1/water-sources/usage/history', {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-      });
-      const data = await response.json();
+      const response = await api.get('/water-sources/usage/history');
+      const data = response.data || {};
       let items = data.data || [];
       if (!Array.isArray(items) || items.length === 0) {
         const localRaw = localStorage.getItem('agrisathi_water_history');
@@ -119,13 +120,38 @@ const WaterAdvisoryDashboard = () => {
         localStorage.setItem('agrisathi_water_history', JSON.stringify(items));
       }
     } catch (_) {
-      const localRaw = localStorage.getItem('agrisathi_water_history');
-      if (localRaw) setWaterHistory(JSON.parse(localRaw));
+      try {
+        const localRaw = localStorage.getItem('agrisathi_water_history');
+        if (localRaw) setWaterHistory(JSON.parse(localRaw));
+      } catch (_) {}
     }
   };
 
   useEffect(() => {
     loadWaterHistory();
+    // Auto-fill crop, soil, land size, and live weather from Profile + Soil + Weather pages
+    (async () => {
+      try {
+        const prof = dataBridgeService.getProfileSnapshot();
+        const soil = dataBridgeService.getLatestSoilData();
+        const wx = await dataBridgeService.getAutoLocationAndWeather();
+        const supported = ['rice', 'wheat', 'maize', 'tomato', 'potato', 'cotton'];
+        const profCrop = String(prof.primaryCrop || '').toLowerCase();
+        const matchedCrop = supported.find((c) => profCrop.includes(c)) || 'rice';
+        const soilStr = String(soil.soilType || prof.soilType || '').toLowerCase();
+        const matchedSoil = soilStr.includes('sand') ? 'sandy' : soilStr.includes('clay') ? 'clay' : 'loam';
+        const rainStr = Number(wx.rainfall) > 10 ? 'heavy' : Number(wx.rainfall) > 0.5 ? 'light' : 'none';
+        setInputs((prev) => ({
+          ...prev,
+          cropType: matchedCrop,
+          soilTexture: matchedSoil,
+          temperature: Math.round(Number(wx.temperature) || prev.temperature),
+          rainfall: rainStr,
+          landSizeAcres: prof.landSize || 1,
+          irrigationType: prof.irrigationType || 'drip',
+        }));
+      } catch (_) {}
+    })();
   }, []);
 
   const handleChange = (e) => {
@@ -136,17 +162,14 @@ const WaterAdvisoryDashboard = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch('http://localhost:5180/api/v1/water/advisory', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify(inputs)
-      });
-      const data = await response.json();
+      const response = await api.post('/water/advisory', inputs);
+      const data = response.data || {};
       if (data.success) {
         setAdvisory(data.data);
+        saveFarmerSectionInput('water', {
+          advisory: data.data,
+          inputs,
+        });
         const newRecord = {
           _id: `WAD-${Date.now()}`,
           inputs,
@@ -223,6 +246,8 @@ const WaterAdvisoryDashboard = () => {
               <option value="rice">{t.cropRice || "🌾 Rice"}</option>
               <option value="wheat">{t.cropWheat || "🌾 Wheat"}</option>
               <option value="maize">{t.cropMaize || "🌽 Maize"}</option>
+              <option value="tomato">🍅 {language === 'bn' ? 'টমেটো (Tomato)' : language === 'hi' ? 'टमाटर (Tomato)' : 'Tomato'}</option>
+              <option value="potato">🥔 {language === 'bn' ? 'আলু (Potato)' : language === 'hi' ? 'आलू (Potato)' : 'Potato'}</option>
               <option value="cotton">{t.cropCotton || "🌸 Cotton"}</option>
             </select>
           </div>
@@ -283,7 +308,12 @@ const WaterAdvisoryDashboard = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white/80 p-4 rounded-xl text-sm">
             <div>
               <span className="font-semibold block">{t.waterQuantityLabel || "Water Quantity:"}</span>
-              {advisory.waterNeededLiters || 2500} {language === 'bn' ? 'লিটার' : language === 'hi' ? 'लीटर' : 'Liters'}
+              {Number(advisory.waterNeededLiters ?? 0).toLocaleString()} {language === 'bn' ? 'লিটার' : language === 'hi' ? 'लीटर' : 'Liters'}
+              {advisory.waterDepthMm != null && (
+                <span className="text-xs text-gray-600 block">
+                  ({advisory.waterDepthMm} mm · {advisory.landSizeAcres || 1} ac · {advisory.methodApplied})
+                </span>
+              )}
             </div>
             <div>
               <span className="font-semibold block">{language === 'bn' ? 'পরবর্তী সেচ:' : language === 'hi' ? 'अगली सिंचाई:' : 'Next Irrigation:'}</span>

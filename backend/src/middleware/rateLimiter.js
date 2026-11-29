@@ -122,10 +122,32 @@ const subscriptionBasedLimiter = (limits) => {
   return (req, res, next) => next();
 };
 
+/**
+ * Strict OTP Rate Limiter (protects Brevo daily quota & prevents OTP spam)
+ */
+const otpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  skip: skipLocalhost,
+  keyGenerator: (req) => {
+    const email = req.body?.email ? String(req.body.email).trim().toLowerCase() : '';
+    return `${req.ip || 'unknown'}:${email}`;
+  },
+  handler: (req, res) => {
+    res.status(429).json({
+      success: false,
+      status: 'error',
+      message: 'Too many OTP requests. Please wait 15 minutes before requesting another OTP.',
+      error: 'Too many OTP requests. Please wait 15 minutes before requesting another OTP.'
+    });
+  }
+});
+
 module.exports = {
   generalLimiter,
   authLimiter,
   passwordResetLimiter,
+  otpLimiter,
   uploadLimiter,
   mlPredictionLimiter,
   chatbotLimiter,

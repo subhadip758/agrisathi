@@ -2,23 +2,28 @@ const mongoose = require('mongoose');
 const waterSourceService = require('../services/waterSourceService');
 const jsonFileStore = require('../utils/jsonFileStore');
 
-const getAllWaterSources = async (req, res) => {
-  const farmerId = req.user?._id || req.user?.id || req.user || '650000000000000000000001';
-
+async function resolveFarmerSources(farmerId, filters = {}) {
   let sources = [];
   if (mongoose.connection.readyState === 1) {
     try {
-      const { status, sourceType } = req.query;
-      const filters = {};
-      if (status) filters.status = status;
-      if (sourceType) filters.sourceType = sourceType;
       sources = await waterSourceService.getAllWaterSources(farmerId, filters);
     } catch (_) {}
   }
-
+  const disk = jsonFileStore.getWaterSources(farmerId);
   if (!sources || sources.length === 0) {
-    sources = jsonFileStore.getWaterSources(farmerId);
+    return disk;
   }
+  return sources;
+}
+
+const getAllWaterSources = async (req, res) => {
+  const farmerId = req.user?._id || req.user?.id || req.user || '650000000000000000000001';
+  const { status, sourceType } = req.query;
+  const filters = {};
+  if (status) filters.status = status;
+  if (sourceType) filters.sourceType = sourceType;
+
+  const sources = await resolveFarmerSources(farmerId, filters);
 
   res.status(200).json({
     success: true,
@@ -141,31 +146,42 @@ const refillWaterSource = async (req, res) => {
 
 const getRecommendation = async (req, res) => {
   const farmerId = req.user?._id || req.user?.id || req.user || '650000000000000000000001';
-  const sources = jsonFileStore.getWaterSources(farmerId);
+  const sources = await resolveFarmerSources(farmerId);
   res.status(200).json({
     success: true,
     data: {
       recommendedSource: sources[0] || null,
-      reasoning: 'Primary well provides stable pH and low salinity for crop irrigation.'
+      reasoning: sources[0]
+        ? `${sources[0].name} (${sources[0].currentAvailability} L available of ${sources[0].capacity} L capacity) is active for irrigation.`
+        : 'Add a farm water source to track real capacity and availability.'
     }
   });
 };
 
 const getFarmerStats = async (req, res) => {
   const farmerId = req.user?._id || req.user?.id || req.user || '650000000000000000000001';
-  const sources = jsonFileStore.getWaterSources(farmerId);
+  const sources = await resolveFarmerSources(farmerId);
 
-  const totalCap = sources.reduce((sum, s) => sum + (s.capacity || 0), 0);
-  const totalAvail = sources.reduce((sum, s) => sum + (s.currentAvailability || 0), 0);
-  const avgPct = totalCap > 0 ? Math.round((totalAvail / totalCap) * 100) : 75;
+  const totalCap = sources.reduce((sum, s) => sum + (Number(s.capacity) || 0), 0);
+  const totalAvail = sources.reduce((sum, s) => sum + (Number(s.currentAvailability) || 0), 0);
+  const totalUsage30Days = sources.reduce((sum, s) => {
+    const hist = Array.isArray(s.usageHistory) ? s.usageHistory : [];
+    const used = hist.reduce((u, h) => u + (Number(h.amountUsed) || 0), 0);
+    return sum + used;
+  }, 0);
+  const activeCount = sources.filter(s => (s.status || 'active') === 'active').length;
+  const avgPct = totalCap > 0 ? Math.round((totalAvail / totalCap) * 100) : 0;
 
   res.status(200).json({
     success: true,
     data: {
+      totalSources: sources.length,
+      activeSources: activeCount,
       totalCapacity: totalCap,
       totalAvailable: totalAvail,
+      totalUsage30Days,
       avgAvailabilityPct: avgPct,
-      activeSourcesCount: sources.length
+      activeSourcesCount: activeCount
     }
   });
 };
@@ -180,12 +196,20 @@ const getUsageHistory = async (req, res) => {
 };
 
 const getUsageBySourceType = async (req, res) => {
+  const farmerId = req.user?._id || req.user?.id || req.user || '650000000000000000000001';
+  const sources = await resolveFarmerSources(farmerId);
+  const byType = {};
+  for (const s of sources) {
+    const t = s.sourceType || 'well';
+    if (!byType[t]) byType[t] = { _id: t, totalUsed: 0, totalAvailable: 0, count: 0 };
+    byType[t].count += 1;
+    byType[t].totalAvailable += Number(s.currentAvailability) || 0;
+    const hist = Array.isArray(s.usageHistory) ? s.usageHistory : [];
+    byType[t].totalUsed += hist.reduce((u, h) => u + (Number(h.amountUsed) || 0), 0);
+  }
   res.status(200).json({
     success: true,
-    data: [
-      { _id: 'borewell', totalUsed: 4200, count: 1 },
-      { _id: 'rainwater', totalUsed: 1500, count: 1 }
-    ]
+    data: Object.values(byType)
   });
 };
 

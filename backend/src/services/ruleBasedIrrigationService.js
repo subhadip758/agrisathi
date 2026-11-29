@@ -60,8 +60,10 @@ async function generateRuleBasedSchedule(userId, inputData) {
       frequency
     );
 
+    const scheduleId = `IRR-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const scheduleData = {
-      _id: `IRR-${Date.now()}`,
+      _id: scheduleId,
+      scheduleId,
       userId: validUserId,
       farmDetails: {
         farmSize: Number(inputData.farmSize),
@@ -106,7 +108,8 @@ async function generateRuleBasedSchedule(userId, inputData) {
 
     if (mongoose.connection.readyState === 1) {
       try {
-        const scheduleDoc = new RuleBasedIrrigation(scheduleData);
+        const { _id, ...mongoPayload } = scheduleData;
+        const scheduleDoc = new RuleBasedIrrigation(mongoPayload);
         await scheduleDoc.save();
       } catch (dbErr) {
         console.warn('Irrigation DB save warning:', dbErr.message);
@@ -149,20 +152,30 @@ function generateIrrigationAdvice(irrigationNeed, cropInfo, stageInfo) {
 
 async function getUserSchedules(userId, filters = {}) {
   const validUserId = userId || '650000000000000000000001';
-  let schedules = [];
+  const diskSchedules = jsonFileStore.getIrrigationSchedules(validUserId);
+  let dbSchedules = [];
 
   if (mongoose.connection.readyState === 1) {
     try {
       const query = { userId: validUserId, ...filters };
-      schedules = await RuleBasedIrrigation.find(query).sort({ createdAt: -1 }).limit(20);
+      dbSchedules = await RuleBasedIrrigation.find(query).sort({ createdAt: -1 }).limit(50).lean();
     } catch (_) {}
   }
 
-  if (!schedules || schedules.length === 0) {
-    schedules = jsonFileStore.getIrrigationSchedules(validUserId);
+  // Merge and deduplicate cleanly by scheduleId || _id so schedule count never fluctuates
+  const seen = new Set();
+  const merged = [];
+  for (const item of [...diskSchedules, ...dbSchedules]) {
+    if (filters.isActive === true && item.isActive === false) continue;
+    if (filters['farmDetails.cropType'] && item.farmDetails?.cropType !== filters['farmDetails.cropType']) continue;
+    const key = String(item.scheduleId || item._id);
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(item);
+    }
   }
-
-  return schedules;
+  merged.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  return merged;
 }
 
 async function getActiveSchedule(userId) {
@@ -172,12 +185,18 @@ async function getActiveSchedule(userId) {
 
 async function deactivateSchedule(scheduleId, userId) {
   const validUserId = userId || '650000000000000000000001';
+  jsonFileStore.store.irrigationSchedules = jsonFileStore.store.irrigationSchedules.filter(
+    (s) => String(s._id) !== String(scheduleId) && String(s.scheduleId) !== String(scheduleId)
+  );
+  jsonFileStore.saveStore();
+
   if (mongoose.connection.readyState === 1) {
     try {
-      await RuleBasedIrrigation.findOneAndUpdate(
-        { _id: scheduleId, userId: validUserId },
-        { isActive: false }
-      );
+      const orConds = [{ scheduleId: String(scheduleId) }];
+      if (mongoose.Types.ObjectId.isValid(scheduleId)) {
+        orConds.push({ _id: scheduleId });
+      }
+      await RuleBasedIrrigation.deleteMany({ userId: validUserId, $or: orConds });
     } catch (_) {}
   }
   return { success: true };

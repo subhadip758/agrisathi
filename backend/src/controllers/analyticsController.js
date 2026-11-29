@@ -1,163 +1,156 @@
+const mongoose = require('mongoose');
+const IrrigationSchedule = require('../models/IrrigationSchedule');
+const SoilAnalysis = require('../models/SoilAnalysis');
+
 /**
- * Analytics Controller
- * Handles water usage and irrigation analytics
+ * Analytics Controller for AgriSathi V3
+ * STRICT ZERO-FAKE-DATA POLICY: Queries real database records only.
+ * If no real telemetry/records exist, explicitly returns hasData: false without fabricating Math.random() values.
  */
 
 const getWaterUsageAnalytics = async (req, res) => {
-    try {
-      const { startDate, endDate } = req.query;
-      const userId = req.user.id;
-  
-      if (!startDate || !endDate) {
-        return res.status(400).json({
-          success: false,
-          message: 'Start date and end date are required'
-        });
-      }
-  
-      // Calculate days between dates
-      const start = new Date(startDate);
-      const end = new Date(endDate);
-      const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
-  
-      // Generate sample daily data
-      const dailyData = Array.from({ length: days }, (_, i) => {
-        const date = new Date(start);
-        date.setDate(date.getDate() + i);
-        return {
-          date: date.toISOString().split('T')[0],
-          usage: Math.floor(Math.random() * 400) + 300, // 300-700L
-          crop: ['Rice', 'Wheat', 'Maize', 'Cotton'][Math.floor(Math.random() * 4)],
-          duration: `${Math.floor(Math.random() * 3) + 1} hours`
-        };
-      });
-  
-      const totalUsage = dailyData.reduce((sum, d) => sum + d.usage, 0);
-      const averageDaily = totalUsage / days;
-      const efficiencyScore = Math.min(100, Math.floor(85 + Math.random() * 15));
-  
-      // Determine trend
-      const firstHalf = dailyData.slice(0, Math.floor(days / 2));
-      const secondHalf = dailyData.slice(Math.floor(days / 2));
-      const firstAvg = firstHalf.reduce((s, d) => s + d.usage, 0) / firstHalf.length;
-      const secondAvg = secondHalf.reduce((s, d) => s + d.usage, 0) / secondHalf.length;
-      const trend = secondAvg > firstAvg ? 'increasing' : 'decreasing';
-  
-      // Generate recommendations
-      const recommendations = [];
-      if (efficiencyScore >= 85) {
-        recommendations.push({
-          type: 'success',
-          message: 'Excellent water usage efficiency! Keep up the good work.'
-        });
-      } else if (efficiencyScore >= 70) {
-        recommendations.push({
-          type: 'info',
-          message: 'Good water usage. Consider optimizing irrigation schedules for better efficiency.'
-        });
-      } else {
-        recommendations.push({
-          type: 'warning',
-          message: 'Water usage could be optimized. Consider implementing drip irrigation.'
-        });
-      }
-  
-      if (trend === 'increasing') {
-        recommendations.push({
-          type: 'warning',
-          message: 'Water usage is trending upward. Monitor crop water requirements closely.'
-        });
-      }
-  
-      res.json({
-        success: true,
-        data: {
-          totalUsage: parseFloat(totalUsage.toFixed(2)),
-          averageDaily: parseFloat(averageDaily.toFixed(2)),
-          efficiencyScore,
-          trend,
-          period: {
-            startDate,
-            endDate,
-            days
-          },
-          dailyData,
-          recommendations
-        }
-      });
-    } catch (error) {
-      console.error('Water analytics error:', error);
-      res.status(500).json({
+  try {
+    const { startDate, endDate } = req.query;
+    const userId = req.user.id || req.user._id;
+
+    if (!startDate || !endDate) {
+      return res.status(400).json({
         success: false,
-        message: 'Error fetching water usage analytics'
+        message: 'Start date and end date are required'
       });
     }
-  };
-  
-  const getIrrigationHistory = async (req, res) => {
-    try {
-      const { period = 'week' } = req.query;
-      const userId = req.user.id;
-  
-      const days = period === 'day' ? 1 : 
-                   period === 'week' ? 7 : 
-                   period === 'month' ? 30 : 365;
-  
-      const history = Array.from({ length: Math.min(days, 30) }, (_, i) => {
-        const date = new Date();
-        date.setDate(date.getDate() - i);
-        return {
-          date: date.toISOString(),
-          usage: Math.floor(Math.random() * 400) + 300,
-          crop: ['Rice', 'Wheat', 'Maize'][Math.floor(Math.random() * 3)],
-          duration: `${Math.floor(Math.random() * 3) + 1} hours`,
-          method: ['Drip', 'Sprinkler', 'Flood'][Math.floor(Math.random() * 3)]
-        };
-      }).reverse();
-  
-      res.json({
+
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    let records = [];
+    if (mongoose.connection.readyState === 1) {
+      records = await IrrigationSchedule.find({
+        userId,
+        createdAt: { $gte: start, $lte: end }
+      }).lean();
+    }
+
+    if (!records || records.length === 0) {
+      return res.json({
         success: true,
-        data: history
-      });
-    } catch (error) {
-      console.error('Irrigation history error:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error fetching irrigation history'
+        hasData: false,
+        status: 'INSUFFICIENT_DATA',
+        message: 'No recorded irrigation water usage data found for the selected period.',
+        data: null
       });
     }
-  };
-  
-  const getSoilMoisture = async (req, res) => {
-    try {
-      const userId = req.user.id;
-  
-      const current = Math.floor(Math.random() * 30) + 40; // 40-70%
-      
-      res.json({
+
+    const dailyData = records.map(r => ({
+      date: new Date(r.createdAt).toISOString().split('T')[0],
+      usage: r.waterAmount || 0,
+      crop: r.cropType || 'Crop',
+      duration: `${r.duration || 1} hours`
+    }));
+
+    const totalUsage = dailyData.reduce((sum, d) => sum + d.usage, 0);
+    const days = Math.max(1, dailyData.length);
+    const averageDaily = totalUsage / days;
+
+    res.json({
+      success: true,
+      hasData: true,
+      data: {
+        totalUsage: parseFloat(totalUsage.toFixed(2)),
+        averageDaily: parseFloat(averageDaily.toFixed(2)),
+        period: { startDate, endDate, days },
+        dailyData
+      }
+    });
+  } catch (error) {
+    console.error('Water analytics error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching water usage analytics'
+    });
+  }
+};
+
+const getIrrigationHistory = async (req, res) => {
+  try {
+    const userId = req.user.id || req.user._id;
+    let records = [];
+    if (mongoose.connection.readyState === 1) {
+      records = await IrrigationSchedule.find({ userId }).sort({ createdAt: -1 }).limit(30).lean();
+    }
+
+    if (!records || records.length === 0) {
+      return res.json({
         success: true,
-        data: {
-          current,
-          average: Math.floor(Math.random() * 10) + 50, // 50-60%
-          optimal: {
-            min: 40,
-            max: 60
-          },
-          status: current >= 40 && current <= 60 ? 'optimal' : 'attention',
-          lastUpdated: new Date().toISOString()
-        }
-      });
-    } catch (error) {
-      console.error('Soil moisture error:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error fetching soil moisture data'
+        hasData: false,
+        status: 'INSUFFICIENT_DATA',
+        message: 'No real irrigation history records found.',
+        data: []
       });
     }
-  };
-  
-  module.exports = {
-    getWaterUsageAnalytics,
-    getIrrigationHistory,
-    getSoilMoisture
-  };
+
+    const history = records.map(r => ({
+      date: new Date(r.createdAt).toISOString(),
+      usage: r.waterAmount || 0,
+      crop: r.cropType || 'Crop',
+      duration: `${r.duration || 1} hours`,
+      method: r.method || 'Drip'
+    }));
+
+    res.json({
+      success: true,
+      hasData: true,
+      data: history
+    });
+  } catch (error) {
+    console.error('Irrigation history error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching irrigation history'
+    });
+  }
+};
+
+const getSoilMoisture = async (req, res) => {
+  try {
+    const userId = req.user.id || req.user._id;
+    let soilDoc = null;
+    if (mongoose.connection.readyState === 1) {
+      soilDoc = await SoilAnalysis.findOne({ userId }).sort({ createdAt: -1 }).lean();
+    }
+
+    if (!soilDoc || !soilDoc.soilProperties || !soilDoc.soilProperties.moisture) {
+      return res.json({
+        success: true,
+        hasData: false,
+        status: 'INSUFFICIENT_DATA',
+        message: 'No recorded soil moisture sensor reading available.',
+        data: null
+      });
+    }
+
+    const current = soilDoc.soilProperties.moisture.value;
+    res.json({
+      success: true,
+      hasData: true,
+      data: {
+        current: parseFloat(current),
+        optimal: { min: 40, max: 60 },
+        status: current >= 40 && current <= 60 ? 'optimal' : 'attention',
+        lastUpdated: soilDoc.createdAt
+      }
+    });
+  } catch (error) {
+    console.error('Soil moisture error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching soil moisture data'
+    });
+  }
+};
+
+module.exports = {
+  getWaterUsageAnalytics,
+  getIrrigationHistory,
+  getSoilMoisture
+};

@@ -1,13 +1,23 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell, User, LogOut, Settings, ChevronDown, Languages,
-  LayoutDashboard, TestTube, CloudRain, Droplets, Bug, BarChart3, TrendingUp, MessageSquare, Users, Newspaper, ExternalLink, RefreshCw,
-  ShoppingBag, Building2, ShieldAlert, ShieldCheck
+  LayoutDashboard, TestTube, CloudRain, Droplets, BarChart3, TrendingUp, MessageSquare, Users, Newspaper, ExternalLink, RefreshCw,
+  ShoppingBag, Building2, ShieldCheck, Microscope
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import common from '../../i18n/common';
+import api from '../../services/api';
+import {
+  getLiveNotifications,
+  formatRelativeTime,
+  resolveLocalizedText,
+  readIdSet,
+  saveIdSet,
+  READ_STORAGE_KEY,
+  DISMISSED_STORAGE_KEY,
+} from '../../services/notificationService';
 
 // ── Color helpers ─────────────────────────────────────────────────────────────
 function colorRGB(colorClass) {
@@ -34,15 +44,14 @@ function buildTextGlow(c) { const r = colorRGB(c); return `0 0 8px rgba(${r},.8)
 // ── Menu items (Recommended Farmer Workflow Order) ─────────────────────────
 const menuItems = [
   { key: 'Dashboard',   icon: LayoutDashboard, path: '/dashboard',           color: 'from-blue-500 to-cyan-500'     },
+  { key: 'PlantDoctor', icon: Microscope,       path: '/plant-doctor',        color: 'from-emerald-600 to-teal-500'  },
   { key: 'Weather',     icon: CloudRain,        path: '/weather',             color: 'from-sky-500 to-blue-500'     },
   { key: 'Soil',        icon: TestTube,         path: '/soil-analysis',       color: 'from-amber-500 to-orange-500' },
   { key: 'Irrigation',  icon: Droplets,         path: '/irrigation',          color: 'from-cyan-500 to-teal-500'    },
   { key: 'Water',       icon: BarChart3,        path: '/water-analytics',     color: 'from-indigo-500 to-blue-500'  },
   { key: 'Yield',       icon: TrendingUp,       path: '/yield-prediction',    color: 'from-emerald-500 to-green-500'},
-  { key: 'Disease',     icon: Bug,              path: '/disease-detection',   color: 'from-red-500 to-rose-500'     },
   { key: 'Market',      icon: ShoppingBag,      path: '/market',              color: 'from-amber-500 to-yellow-500' },
   { key: 'Schemes',     icon: Building2,        path: '/schemes',             color: 'from-blue-600 to-indigo-500'  },
-  { key: 'Alerts',      icon: ShieldAlert,      path: '/alerts',              color: 'from-rose-500 to-red-500'     },
   { key: 'Helpdesk',    icon: MessageSquare,    path: '/helpdesk',            color: 'from-teal-500 to-cyan-500'    },
 ];
 
@@ -58,144 +67,107 @@ const TAG_COLORS = {
   'Policy':     'bg-indigo-100 text-indigo-700',
 };
 
-// ── Fallback static news (shown while fetching or on error) ──────────────────
-// ── Fallback static news (shown while fetching or on error) ──────────────────
-const FALLBACK_NEWS = [
-  {
-    id: 1,
-    title: "Govt raises MSP for Kharif crops by 7% ahead of sowing season",
-    titleBn: "বুনো মরসুমের আগেই খরিফ ফসলের এমএসপি ৭% বাড়াল সরকার",
-    titleHi: "बुवाई के मौसम से पहले सरकार ने खरीफ फसलों का न्यूनतम समर्थन मूल्य (MSP) 7% बढ़ाया",
-    source: 'The Hindu / কৃষি পত্রিকা',
-    time: '2h ago',
-    tag: 'MSP',
-    tagBn: 'এমএসপি (দাম)',
-    tagHi: 'न्यूनतम समर्थन मूल्य',
-    url: 'https://news.google.com/search?q=Govt+raises+MSP+for+Kharif+crops+by+7'
-  },
-  {
-    id: 2,
-    title: "IMD predicts above-normal monsoon rainfall for 2025 — good news for farmers",
-    titleBn: "আবহাওয়া দফতর ২০২৫ সালে স্বাভাবিকের চেয়ে বেশি বর্ষার পূর্বাভাস দিয়েছে — কৃষকদের জন্য সুখবর",
-    titleHi: "मौसम विभाग का अनुमान: 2025 में सामान्य से अधिक मानसून बारिश — किसानों के लिए बड़ी खुशखबरी",
-    source: 'Times of India',
-    time: '4h ago',
-    tag: 'Monsoon',
-    tagBn: 'বর্ষার পূর্বাভাস',
-    tagHi: 'मानसून',
-    url: 'https://news.google.com/search?q=IMD+predicts+above-normal+monsoon+rainfall'
-  },
-  {
-    id: 3,
-    title: "India's rice export ban lifted; global prices expected to stabilise",
-    titleBn: "ভারতের চাল রপ্তানি নিষেধাজ্ঞা প্রত্যাহার; আন্তর্জাতিক বাজারে দাম স্বাভাবিক হওয়ার আশা",
-    titleHi: "भारत ने चावल निर्यात पर लगा प्रतिबंध हटाया; वैश्विक कीमतों में स्थिरता आने की उम्मीद",
-    source: 'Economic Times',
-    time: '6h ago',
-    tag: 'Export',
-    tagBn: 'রপ্তানি বার্তা',
-    tagHi: 'निर्यात',
-    url: 'https://news.google.com/search?q=India+rice+export+ban+lifted'
-  },
-  {
-    id: 4,
-    title: "New AI-powered pest detection app launched for smallholder farmers",
-    titleBn: "ক্ষুদ্র কৃষকদের জন্য নতুন এআই চালিত পোকা ও রোগ শনাক্তকরণ প্রযুক্তি চালু",
-    titleHi: "छोटे किसानों के लिए नया एआई-संचालित कीट पहचान ऐप लॉन्च",
-    source: 'AgriMint',
-    time: '8h ago',
-    tag: 'Technology',
-    tagBn: 'প্রযুক্তি',
-    tagHi: 'तकनीक',
-    url: 'https://news.google.com/search?q=AI-powered+pest+detection+app+farmers'
-  },
-  {
-    id: 5,
-    title: "PM Kisan 17th installment released — ₹2000 transferred to 9 crore farmers",
-    titleBn: "পিএম কিষানের ১৭তম কিস্তি মুক্ত — ৯ কোটি কৃষকের অ্যাকাউন্টে ২০০০ টাকা সরাসরি হস্তান্তর",
-    titleHi: "पीएम किसान की 17वीं किस्त जारी — 9 करोड़ किसानों के खातों में ₹2000 सीधे ट्रांसफर",
-    source: 'NDTV',
-    time: '10h ago',
-    tag: 'Subsidy',
-    tagBn: 'অনুদানের অর্থ',
-    tagHi: 'सरकारी योजना',
-    url: 'https://news.google.com/search?q=PM+Kisan+17th+installment+released'
-  },
-  {
-    id: 6,
-    title: "Locust warning issued in Rajasthan & Gujarat — farmers on high alert",
-    titleBn: "রাজস্থান ও গুজরাটে পঙ্গপাল আক্রমণের সতর্কতা জারি — কৃষকদের সতর্ক থাকার নির্দেশ",
-    titleHi: "राजस्थान और गुजरात में टिड्डी हमले की चेतावनी जारी — किसानों को सतर्क रहने के निर्देश",
-    source: 'Krishi Jagran',
-    time: '12h ago',
-    tag: 'Alert',
-    tagBn: 'জরুরি সতর্কতা',
-    tagHi: 'चेतावनी',
-    url: 'https://news.google.com/search?q=Locust+warning+issued+in+Rajasthan+Gujarat'
-  },
-];
-
 // ── AgriNews Panel ────────────────────────────────────────────────────────────
+const formatClientRelativeTime = (isoDate) => {
+  if (!isoDate) return '';
+  const diffMs = Date.now() - new Date(isoDate).getTime();
+  if (Number.isNaN(diffMs) || diffMs < 0) return 'Just now';
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.floor(hrs / 24)}d ago`;
+};
+
 const AgriNewsPanel = ({ onClose }) => {
   const { language }          = useLanguage();
-  const [news, setNews]       = useState(FALLBACK_NEWS);
+  const [news, setNews]       = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState(false);
   const [activeTag, setTag]   = useState('All');
   const [newsLangMode, setNewsLangMode] = useState('all'); // 'all' | 'bn' | 'hi' | 'en'
+  const [lastUpdated, setLastUpdated]   = useState(null);
+  const [, setTick]           = useState(0);
 
-  const fetchNews = async () => {
+  const fetchNews = async (forceRefresh = false) => {
     setLoading(true);
     setError(false);
     try {
-      const key = process.env.REACT_APP_GNEWS_KEY;
-      if (!key) throw new Error('No API key');
-      const langCode = newsLangMode === 'bn' || newsLangMode === 'hi' ? 'hi' : 'en';
-      const res = await fetch(
-        `https://gnews.io/api/v4/search?q=agriculture+farming+india&lang=${langCode}&max=8&apikey=${key}`
+      const langs = newsLangMode === 'all' ? ['en', 'hi', 'bn'] : [newsLangMode];
+      const responses = await Promise.allSettled(
+        langs.map((l) =>
+          api.get('/news/live', {
+            params: {
+              lang: l,
+              refresh: forceRefresh ? 'true' : 'false',
+              _ts: Date.now(),
+            },
+          })
+        )
       );
-      if (!res.ok) throw new Error('fetch failed');
-      const data = await res.json();
-      const mapped = data.articles.map((a, i) => ({
-        id: i,
-        title: a.title,
-        source: a.source.name,
-        time: new Date(a.publishedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
-        tag: 'News',
-        url: a.url,
-        image: a.image,
-      }));
-      setNews(mapped);
+
+      let combined = [];
+      for (let i = 0; i < responses.length; i++) {
+        const res = responses[i];
+        const articles = res.status === 'fulfilled'
+          ? (res.value?.data?.articles || res.value?.articles)
+          : null;
+        if (Array.isArray(articles)) {
+          const itemLang = langs[i];
+          combined.push(
+            ...articles.map((a) => ({
+              ...a,
+              lang: itemLang,
+            }))
+          );
+        }
+      }
+
+      if (combined.length === 0) {
+        throw new Error('No live articles returned');
+      }
+
+      // Deduplicate by URL/title and sort newest first
+      const seen = new Set();
+      combined = combined
+        .filter((item) => {
+          const key = item.url || item.title;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        })
+        .sort((a, b) => Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0))
+        .slice(0, 15);
+
+      setNews(combined);
+      setLastUpdated(new Date());
     } catch {
       setError(true);
-      setNews(FALLBACK_NEWS);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => { fetchNews(); }, [language, newsLangMode]);
+  // Initial fetch + auto-refresh every 60 seconds while panel is open
+  useEffect(() => {
+    setTag('All');
+    fetchNews(false);
+    const pollId = setInterval(() => fetchNews(true), 60000);
+    return () => clearInterval(pollId);
+  }, [language, newsLangMode]);
 
-  const getItemTitle = (item) => {
-    if (newsLangMode === 'bn' && item.titleBn) return item.titleBn;
-    if (newsLangMode === 'hi' && item.titleHi) return item.titleHi;
-    if (newsLangMode === 'en') return item.title;
-    // 'all' mode uses site default or English fallback
-    if (language === 'bn' && item.titleBn) return item.titleBn;
-    if (language === 'hi' && item.titleHi) return item.titleHi;
-    return item.title;
-  };
+  // Recompute relative timestamps ("Just now", "3m ago", etc.) every 20 seconds
+  useEffect(() => {
+    const tickId = setInterval(() => setTick((n) => n + 1), 20000);
+    return () => clearInterval(tickId);
+  }, []);
 
-  const getItemTag = (item) => {
-    if (newsLangMode === 'bn' && item.tagBn) return item.tagBn;
-    if (newsLangMode === 'hi' && item.tagHi) return item.tagHi;
-    if (language === 'bn' && item.tagBn) return item.tagBn;
-    if (language === 'hi' && item.tagHi) return item.tagHi;
-    return item.tag;
-  };
+  const getItemTitle = (item) => resolveLocalizedText(item.title, language);
+  const getItemTag = (item) => resolveLocalizedText(item.tag || 'News', language);
 
-  const allTags = ['All', ...new Set(news.map(n => getItemTag(n)))];
-  const filtered = activeTag === 'All' ? news : news.filter(n => getItemTag(n) === activeTag);
+  const allTags = ['All', ...new Set(news.map((n) => getItemTag(n)))];
+  const filtered = activeTag === 'All' ? news : news.filter((n) => getItemTag(n) === activeTag);
 
   return (
     <div className="absolute right-0 top-12 w-96 rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-20"
@@ -209,10 +181,15 @@ const AgriNewsPanel = ({ onClose }) => {
           <span className="text-white font-bold text-sm tracking-wide">
             {language === 'bn' ? 'কৃষি বার্তা ও খবর' : language === 'hi' ? 'कृषि समाचार एवं अलर्ट' : 'Agri News'}
           </span>
-          <span className="text-xs bg-green-500/40 text-green-100 px-2 py-0.5 rounded-full font-medium">Live</span>
+          <span className="text-xs bg-emerald-500/40 text-green-100 px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-green-300 animate-pulse" />
+            Live
+          </span>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={fetchNews}
+          <button
+            onClick={() => fetchNews(true)}
+            title="Refresh live news"
             className={`text-green-300 hover:text-white transition-colors ${loading ? 'animate-spin' : ''}`}>
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
@@ -264,7 +241,7 @@ const AgriNewsPanel = ({ onClose }) => {
 
       {/* News list */}
       <div className="overflow-y-auto" style={{ maxHeight: '380px' }}>
-        {loading ? (
+        {loading && news.length === 0 ? (
           <div className="p-4 space-y-3">
             {[1,2,3].map(i => (
               <div key={i} className="animate-pulse space-y-2">
@@ -273,6 +250,16 @@ const AgriNewsPanel = ({ onClose }) => {
                 <div className="h-2.5 bg-gray-100 rounded w-1/3" />
               </div>
             ))}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="p-6 text-center text-xs text-gray-500 space-y-2">
+            <p>{language === 'bn' ? 'লাইভ খবর লোড করা যায়নি।' : language === 'hi' ? 'लाइव समाचार लोड नहीं हो सके।' : 'Could not fetch live headlines right now.'}</p>
+            <button
+              onClick={() => fetchNews(true)}
+              className="px-3 py-1 rounded-lg bg-green-600 text-white font-medium hover:bg-green-700"
+            >
+              {language === 'bn' ? 'আবার চেষ্টা করুন' : language === 'hi' ? 'पुनः प्रयास करें' : 'Retry'}
+            </button>
           </div>
         ) : (
           <ul className="divide-y divide-gray-50">
@@ -291,21 +278,20 @@ const AgriNewsPanel = ({ onClose }) => {
                       {getItemTitle(item)}
                     </p>
 
-                    {/* Show Bengali & Hindi translations together in 'all' mode */}
-                    {newsLangMode === 'all' && (
-                      <div className="mt-1 space-y-0.5 text-[11px] text-gray-600 border-l-2 border-green-500 pl-2 bg-green-50/40 py-1 rounded-r">
-                        {item.titleBn && <p className="font-medium text-emerald-900">🇧🇩 {item.titleBn}</p>}
-                        {item.titleHi && <p className="font-medium text-blue-900">🇮🇳 {item.titleHi}</p>}
-                      </div>
-                    )}
-
                     <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                       <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${TAG_COLORS[item.tag] || 'bg-gray-100 text-gray-600'}`}>
                         {getItemTag(item)}
                       </span>
+                      {item.lang && (
+                        <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 font-semibold">
+                          {item.lang}
+                        </span>
+                      )}
                       <span className="text-xs text-gray-400">{item.source}</span>
                       <span className="text-xs text-gray-300">·</span>
-                      <span className="text-xs text-gray-400">{item.time}</span>
+                      <span className="text-xs text-emerald-700 font-medium">
+                        {formatClientRelativeTime(item.publishedAt) || item.time}
+                      </span>
                     </div>
                   </div>
 
@@ -316,16 +302,20 @@ const AgriNewsPanel = ({ onClose }) => {
           </ul>
         )}
 
-        {error && (
+        {error && news.length > 0 && (
           <div className="px-4 py-2 text-xs text-amber-600 bg-amber-50 flex items-center gap-1.5">
-            <span>⚠️</span> {language === 'bn' ? 'সংরক্ষিত খবর দেখানো হচ্ছে।' : language === 'hi' ? 'संरक्षित समाचार दिखाए जा रहे हैं।' : 'Showing cached Headlines.'}
+            <span>⚠️</span> {language === 'bn' ? 'সর্বশেষ খবর রিফ্রেশ ব্যর্থ হয়েছে।' : language === 'hi' ? 'ताज़ा समाचार रिफ्रेश विफल रहा।' : 'Live refresh failed; showing previously loaded headlines.'}
           </div>
         )}
       </div>
 
       {/* Footer */}
       <div className="px-4 py-2.5 border-t border-gray-100 bg-white/80 flex items-center justify-between">
-        <span className="text-xs text-gray-400">AgriSathi Trilingual News Feed</span>
+        <span className="text-xs text-gray-400">
+          {lastUpdated
+            ? `Updated ${lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
+            : 'AgriSathi Live Feed'}
+        </span>
         <a href="https://news.google.com" target="_blank" rel="noopener noreferrer"
           className="text-xs text-green-600 font-medium hover:underline">Google News</a>
       </div>
@@ -427,29 +417,64 @@ const Navbar = () => {
     setShowProfile(false);  setShowNotif(false); setShowNews(false);
   };
 
-  const notifications = [
-    {
-      id: 1,
-      title: language === 'bn' ? '🚿 সেচ দেওয়ার তাগিদ (বারাসাত)' : language === 'hi' ? '🚿 सिंचाई अनुस्मारक (बारासात)' : '🚿 Irrigation Reminder (Barasat)',
-      message: language === 'bn' ? 'আপনার ধান ও গম খেতে আজ ২,০০০ লিটার সেচ প্রদান করার নির্দেশ দেয়া হচ্ছে।' : language === 'hi' ? 'आज आपके खेत में 2,000 लीटर सिंचाई करने की सलाह दी जाती है।' : 'Recommended to water your wheat & rice fields today (2,000L).',
-      time: '10 min ago',
-      unread: true
-    },
-    {
-      id: 2,
-      title: language === 'bn' ? '🌱 মাটি পরীক্ষার ফলাফল আপডেট' : language === 'hi' ? '🌱 मृदा स्वास्थ्य रिपोर्ट अपडेट' : '🌱 Soil Health Analysis Complete',
-      message: language === 'bn' ? 'উত্তর ২৪ পরগনা বারাসাত এলাকার দোআঁশ মাটির এনপিকে স্কোর রেকর্ড করা হয়েছে।' : language === 'hi' ? 'बारासात खेत की मिट्टी का एनपीके स्कोर सहेजा गया है।' : 'Barasat farm soil test completed with optimal NPK balance.',
-      time: '1 hour ago',
-      unread: true
-    },
-    {
-      id: 3,
-      title: language === 'bn' ? '🌧️ আগামীকালের বৃষ্টির পূর্বাভাস' : language === 'hi' ? '🌧️ कल बारिश का पूर्वानुमान' : '🌧️ Tomorrow Rain Warning',
-      message: language === 'bn' ? 'বারাসাতে আগামী ২৪ ঘণ্টায় ২৫ মিমি বৃষ্টিপাত হতে পারে। রাসায়নিক ছিটানো স্থগিত রাখুন।' : language === 'hi' ? 'अगले 24 घंटों में 25 मिमी बारिश की संभावना। कीटनाशक छिड़काव रोकें।' : 'IMD predicts 25mm rain in Barasat tomorrow. Postpone pesticide spray.',
-      time: '3 hours ago',
-      unread: false
-    },
-  ];
+  const navigate = useNavigate();
+  const [liveNotifications, setLiveNotifications] = useState([]);
+  const [notifLoading, setNotifLoading] = useState(false);
+  const [readIds, setReadIds] = useState(() => readIdSet(READ_STORAGE_KEY));
+  const [dismissedIds, setDismissedIds] = useState(() => readIdSet(DISMISSED_STORAGE_KEY));
+
+  const fetchNavbarNotifications = useCallback(async (force = false) => {
+    setNotifLoading(true);
+    try {
+      const alerts = await getLiveNotifications(language, force);
+      setLiveNotifications(alerts);
+    } finally {
+      setNotifLoading(false);
+    }
+  }, [language]);
+
+  useEffect(() => {
+    fetchNavbarNotifications();
+    const refreshHandler = () => fetchNavbarNotifications();
+    const syncState = () => {
+      setReadIds(readIdSet(READ_STORAGE_KEY));
+      setDismissedIds(readIdSet(DISMISSED_STORAGE_KEY));
+    };
+    const pollId = setInterval(fetchNavbarNotifications, 60000);
+    window.addEventListener('agrisathi_farmer_context_updated', refreshHandler);
+    window.addEventListener('agrisathi_irrigation_updated', refreshHandler);
+    window.addEventListener('agrisathi_notifications_state_updated', syncState);
+    return () => {
+      clearInterval(pollId);
+      window.removeEventListener('agrisathi_farmer_context_updated', refreshHandler);
+      window.removeEventListener('agrisathi_irrigation_updated', refreshHandler);
+      window.removeEventListener('agrisathi_notifications_state_updated', syncState);
+    };
+  }, [fetchNavbarNotifications]);
+
+  const notifications = liveNotifications
+    .filter((n) => !dismissedIds.has(n.id))
+    .map((n) => ({
+      ...n,
+      titleText: resolveLocalizedText(n.titleText ?? n.title, language),
+      messageText: resolveLocalizedText(n.messageText ?? n.message, language),
+      timeText: formatRelativeTime(n.timestamp, language),
+      unread: !readIds.has(n.id),
+    }));
+
+  const handleNotifClick = (n) => {
+    const nextRead = new Set(readIds);
+    nextRead.add(n.id);
+    setReadIds(nextRead);
+    saveIdSet(READ_STORAGE_KEY, nextRead);
+    setShowNotif(false);
+    if (n.link) {
+      navigate(n.link);
+    } else if (n.externalUrl) {
+      window.open(n.externalUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   const unreadCount = notifications.filter(n => n.unread).length;
   const isCommunityActive = location.pathname === '/community';
 
@@ -549,7 +574,13 @@ const Navbar = () => {
           {/* Notifications */}
           <div className="relative">
             <button
-              onClick={() => { setShowNotif(!showNotif); setShowProfile(false); setShowNews(false); }}
+              onClick={() => {
+                const next = !showNotif;
+                setShowNotif(next);
+                setShowProfile(false);
+                setShowNews(false);
+                if (next) fetchNavbarNotifications();
+              }}
               className="p-2 rounded-lg hover:bg-gray-100 transition-colors relative">
               <Bell className="w-6 h-6 text-gray-600" />
               {unreadCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />}
@@ -558,20 +589,41 @@ const Navbar = () => {
               <>
                 <div className="fixed inset-0 z-10" onClick={() => setShowNotif(false)} />
                 <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-100 z-20">
-                  <div className="p-4 border-b">
+                  <div className="p-4 border-b flex items-center justify-between">
                     <h3 className="font-semibold text-gray-800">{t.notifications}</h3>
+                    <button
+                      onClick={() => fetchNavbarNotifications(true)}
+                      title="Refresh live alerts"
+                      className={`text-gray-400 hover:text-green-600 transition-colors ${notifLoading ? 'animate-spin' : ''}`}
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                   <div className="max-h-80 overflow-y-auto">
-                    {notifications.map(n => (
-                      <div key={n.id} className={`p-4 hover:bg-gray-50 border-b border-gray-50 cursor-pointer ${n.unread ? 'bg-blue-50' : ''}`}>
-                        <p className="font-medium text-sm text-gray-800">{n.title}</p>
-                        <p className="text-sm text-gray-500 mt-0.5">{n.message}</p>
-                        <p className="text-xs text-gray-400 mt-1">{n.time}</p>
+                    {notifications.length === 0 ? (
+                      <div className="p-5 text-center text-xs text-gray-500">
+                        {language === 'bn'
+                          ? 'এই মুহূর্তে কোনো জরুরি সতর্কতা নেই। খামারের সব অবস্থা স্বাভাবিক।'
+                          : language === 'hi'
+                          ? 'इस समय कोई जरूरी अलर्ट नहीं है। खेत की स्थिति सामान्य है।'
+                          : 'No active urgent alerts right now. Farm conditions look normal.'}
                       </div>
-                    ))}
+                    ) : (
+                      notifications.map(n => (
+                        <div
+                          key={n.id}
+                          onClick={() => handleNotifClick(n)}
+                          className={`p-4 hover:bg-gray-50 border-b border-gray-50 cursor-pointer ${n.unread ? 'bg-blue-50' : ''}`}
+                        >
+                          <p className="font-medium text-sm text-gray-800">{n.titleText}</p>
+                          <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">{n.messageText}</p>
+                          <p className="text-xs text-gray-400 mt-1">{n.timeText}</p>
+                        </div>
+                      ))
+                    )}
                   </div>
                   <div className="p-3 text-center border-t">
-                    <Link to="/notifications" className="text-sm text-green-600 font-medium hover:text-green-700">{t.viewAll}</Link>
+                    <Link to="/notifications" onClick={() => setShowNotif(false)} className="text-sm text-green-600 font-medium hover:text-green-700">{t.viewAll}</Link>
                   </div>
                 </div>
               </>

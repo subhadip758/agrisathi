@@ -21,7 +21,6 @@ class JsonFileStore {
         waterSources: [],
         waterAdvisories: [],
         irrigationSchedules: [],
-        diseaseDetections: [],
         chatSessions: []
       };
       fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), 'utf-8');
@@ -39,7 +38,6 @@ class JsonFileStore {
         waterSources: parsed.waterSources || [],
         waterAdvisories: parsed.waterAdvisories || [],
         irrigationSchedules: parsed.irrigationSchedules || [],
-        diseaseDetections: parsed.diseaseDetections || [],
         chatSessions: parsed.chatSessions || []
       };
     } catch (e) {
@@ -50,7 +48,6 @@ class JsonFileStore {
         waterSources: [],
         waterAdvisories: [],
         irrigationSchedules: [],
-        diseaseDetections: [],
         chatSessions: []
       };
     }
@@ -97,7 +94,9 @@ class JsonFileStore {
   }
 
   deleteSoilAnalysis(id) {
-    this.store.soilAnalyses = this.store.soilAnalyses.filter(s => String(s._id) !== String(id));
+    this.store.soilAnalyses = this.store.soilAnalyses.filter(
+      s => String(s._id) !== String(id) && String(s.analysisId || '') !== String(id)
+    );
     this.saveStore();
   }
 
@@ -121,15 +120,16 @@ class JsonFileStore {
         {
           _id: 'ws-default-1',
           farmerId: userId,
-          name: 'Main Farm Borewell',
+          name: 'On-Farm Borewell & Storage Tank',
           sourceType: 'borewell',
-          capacity: 50000,
-          currentAvailability: 38000,
-          availabilityPercentage: 76,
+          capacity: 10000,
+          currentAvailability: 7500,
+          availabilityPercentage: 75,
           costPerUnit: 0,
           sustainabilityRating: 4,
           qualityRating: 4,
           status: 'active',
+          notes: 'CGWB/TNAU smallholder storage unit reference (10,000 L)',
           createdAt: new Date().toISOString()
         }
       ];
@@ -176,27 +176,6 @@ class JsonFileStore {
   getLatestIrrigation(userId) {
     const list = this.getIrrigationSchedules(userId);
     return list.length > 0 ? list[0] : null;
-  }
-
-  // ─── Disease Detection Store ────────────────────────────────────────────────
-  addDiseaseDetection(data) {
-    const record = {
-      _id: data._id || `DISEASE-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-      createdAt: data.createdAt || new Date().toISOString(),
-      ...data
-    };
-    this.store.diseaseDetections.unshift(record);
-    this.saveStore();
-    return record;
-  }
-
-  getDiseaseDetections(userId) {
-    return this.store.diseaseDetections.filter(r => this.matchesUser(r, userId));
-  }
-
-  deleteDiseaseDetection(id) {
-    this.store.diseaseDetections = this.store.diseaseDetections.filter(d => String(d._id) !== String(id));
-    this.saveStore();
   }
 
   // ─── Chatbot Store ──────────────────────────────────────────────────────────

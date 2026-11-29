@@ -3,7 +3,7 @@ const landingTranslations = {
       en: {
         /* ── Splash ── */
         splash: {
-          loadingWords: ['Crop Intelligence', 'Soil Analysis', 'Disease Detection', 'Smart Irrigation', 'Market Insights'],
+          loadingWords: ['Crop Intelligence', 'Soil Analysis', 'Smart Irrigation', 'Weather Insights', 'Market Insights'],
           tagline: 'Smart Agriculture Platform',
           loading: 'Loading',
         },
@@ -46,7 +46,7 @@ const landingTranslations = {
           helpText: 'Your feedback helps us improve AgriSathi for every farmer.',
           rateAgain: 'Rate Again',
           starLabels: ['Poor', 'Fair', 'Good', 'Great', 'Excellent'],
-          categories: ['Crop Advice', 'Soil Analysis', 'Disease Detection', 'Weather Info', 'Govt. Schemes', 'Overall App'],
+          categories: ['Crop Advice', 'Soil Analysis', 'Smart Irrigation', 'Weather Info', 'Govt. Schemes', 'Overall App'],
         },
   
         /* ── Video ── */
@@ -59,7 +59,7 @@ const landingTranslations = {
           version: 'AgriSathi v2.0',
           caption: 'AgriSathi — Smart Agriculture Platform',
           madeFor: "Made for India's Farmers 🇮🇳",
-          chips: ['🌾 Crop Planning', '🧪 Soil Analysis', '🐛 Disease Detection', '💧 Smart Irrigation', '💰 Govt. Schemes'],
+          chips: ['🌾 Crop Planning', '🧪 Soil Analysis', '💧 Smart Irrigation', '🌦️ Weather Advisory', '💰 Govt. Schemes'],
         },
   
         /* ── About ── */
@@ -84,7 +84,6 @@ const landingTranslations = {
           items: [
             { icon: '🌾', iconBg: '#e8f5e9', tag: 'AI Powered',      title: 'Crop Recommendation',  desc: 'AI-powered crop suggestions based on your soil type, climate, water availability, and market trends. Get personalised planting calendars.' },
             { icon: '🧪', iconBg: '#fff8e1', tag: 'Lab Integrated',   title: 'Soil Health Analysis', desc: 'Digital soil lab reports, real-time soil health card tracking, and targeted fertiliser input recommendations to maximise yield.' },
-            { icon: '🐛', iconBg: '#fdecea', tag: 'Image AI',         title: 'Disease Detection',    desc: 'Upload a photo of your crop — our AI instantly identifies pests, diseases, and stress symptoms with expert-verified treatment plans.' },
             { icon: '💧', iconBg: '#e3f2fd', tag: 'IoT Ready',        title: 'Smart Irrigation',     desc: 'Weather-based irrigation advisories, automated scheduling based on crop growth stage, and water efficiency tracking for every plot.' },
             { icon: '🌦️', iconBg: '#f3e5f5', tag: 'Real-Time',       title: 'Weather Advisory',     desc: '10-day hyper-local forecasts, extreme weather alerts, sowing and harvest windows — all tailored to your exact farm location.' },
             { icon: '💰', iconBg: '#fff3e0', tag: 'Govt. Integrated', title: 'Scheme & Subsidy',     desc: 'Discover eligible government schemes, apply online, track status, and receive PM-KISAN, crop insurance, and subsidy payments seamlessly.' },
@@ -102,20 +101,12 @@ const landingTranslations = {
             cta: '🌤️ View Weather Dashboard', ctaTo: '/weather',
           },
           {
-            emoji: '🐛', bg: 'linear-gradient(135deg,#fdecea,#ffcdd2)',
-            label: '🔬 Crop Protection',
-            title: 'Crop Protection & Pest Solutions',
-            desc: 'Stay ahead of crop threats with AI-driven pest forewarning, disease alerts, and expert-backed recommendations — personalised for your specific crops and location.',
-            bullets: ['AI photo-based disease & pest identification', 'Forewarning alerts for seasonal pest outbreaks', 'Extreme weather crop stress alerts', 'In-app Plant Doctor consultation', 'Organic and chemical treatment recommendations'],
-            cta: '🐛 Detect Disease Now', ctaTo: '/disease-detection', reverse: true, altBg: true,
-          },
-          {
             emoji: '🛰️', bg: 'linear-gradient(135deg,#e3f2fd,#bbdefb)',
             label: '🤖 AI & Remote Sensing',
             title: "Power of AI & Remote Sensing in Every Farmer's Hand",
             desc: "Satellite-based crop health monitoring, yield estimation, and AI-driven insights — once only available to large agribusinesses — now accessible to every small farmer.",
             bullets: ['Satellite field health monitoring (NDVI)', 'Accurate yield estimation before harvest', 'Early issue detection with remote sensing', 'Agronomy expert consultations in-app', 'Soil lab testing service integration'],
-            cta: '🛰️ Explore AI Tools', ctaTo: '/crop-recommendation',
+            cta: '🛰️ Explore AI Tools', ctaTo: '/crop-recommendation', reverse: true, altBg: true,
           },
         ],
   
@@ -160,7 +151,7 @@ const landingTranslations = {
           copyright: '© 2026 AgriSathi. All rights reserved.',
           madeFor: "Designed for India's farmers 🇮🇳",
           cols: [
-            { h: 'Platform',   links: ['Crop Recommendation', 'Soil Analysis', 'Disease Detection', 'Smart Irrigation', 'Weather Advisory'] },
+            { h: 'Platform',   links: ['Crop Recommendation', 'Soil Analysis', 'Smart Irrigation', 'Weather Advisory'] },
             { h: 'Government', links: ['PM-KISAN', 'Fasal Bima', 'Soil Health Card', 'Agri Loans', 'Subsidy Portal'] },
             { h: 'Support',    links: ['Help Desk', 'Expert Helpline', 'User Guide', 'Privacy Policy', 'Terms of Use'] },
           ],
@@ -172,7 +163,7 @@ const landingTranslations = {
       ════════════════════════════════════════════════════════ */
       hi: {
         splash: {
-          loadingWords: ['फसल बुद्धिमत्ता', 'मिट्टी विश्लेषण', 'रोग पहचान', 'स्मार्ट सिंचाई', 'बाजार जानकारी'],
+          loadingWords: ['फसल बुद्धिमत्ता', 'मिट्टी विश्लेषण', 'स्मार्ट सिंचाई', 'मौसम जानकारी', 'बाजार जानकारी'],
           tagline: 'स्मार्ट कृषि प्लेटफॉर्म',
           loading: 'लोड हो रहा है',
         },
@@ -204,7 +195,7 @@ const landingTranslations = {
           helpText: 'आपकी प्रतिक्रिया हमें हर किसान के लिए AgriSathi को बेहतर बनाने में मदद करती है।',
           rateAgain: 'फिर से रेट करें',
           starLabels: ['खराब', 'ठीक', 'अच्छा', 'बहुत अच्छा', 'उत्कृष्ट'],
-          categories: ['फसल सलाह', 'मिट्टी विश्लेषण', 'रोग पहचान', 'मौसम जानकारी', 'सरकारी योजनाएं', 'समग्र ऐप'],
+          categories: ['फसल सलाह', 'मिट्टी विश्लेषण', 'स्मार्ट सिंचाई', 'मौसम जानकारी', 'सरकारी योजनाएं', 'समग्र ऐप'],
         },
         video: {
           sectionLabel: '▶️ AgriSathi को एक्शन में देखें',
@@ -215,7 +206,7 @@ const landingTranslations = {
           version: 'AgriSathi v2.0',
           caption: 'AgriSathi — स्मार्ट कृषि प्लेटफॉर्म',
           madeFor: 'भारत के किसानों के लिए बनाया गया 🇮🇳',
-          chips: ['🌾 फसल योजना', '🧪 मिट्टी विश्लेषण', '🐛 रोग पहचान', '💧 स्मार्ट सिंचाई', '💰 सरकारी योजनाएं'],
+          chips: ['🌾 फसल योजना', '🧪 मिट्टी विश्लेषण', '💧 स्मार्ट सिंचाई', '🌦️ मौसम सलाह', '💰 सरकारी योजनाएं'],
         },
         about: {
           label: '🌿 AgriSathi के बारे में',
@@ -236,7 +227,6 @@ const landingTranslations = {
           items: [
             { icon: '🌾', iconBg: '#e8f5e9', tag: 'AI संचालित',     title: 'फसल सिफारिश',      desc: 'मिट्टी के प्रकार, जलवायु और बाजार के रुझानों के आधार पर AI-संचालित फसल सुझाव।' },
             { icon: '🧪', iconBg: '#fff8e1', tag: 'लैब एकीकृत',     title: 'मिट्टी स्वास्थ्य',  desc: 'डिजिटल मिट्टी लैब रिपोर्ट और उत्पादन अधिकतम करने के लिए उर्वरक सिफारिशें।' },
-            { icon: '🐛', iconBg: '#fdecea', tag: 'इमेज AI',         title: 'रोग पहचान',         desc: 'फसल की फोटो अपलोड करें — AI तुरंत कीट, रोग और उपचार की पहचान करता है।' },
             { icon: '💧', iconBg: '#e3f2fd', tag: 'IoT तैयार',       title: 'स्मार्ट सिंचाई',    desc: 'मौसम-आधारित सिंचाई सलाह और स्वचालित शेड्यूलिंग।' },
             { icon: '🌦️', iconBg: '#f3e5f5', tag: 'रियल-टाइम',      title: 'मौसम सलाह',         desc: '10-दिवसीय स्थानीय पूर्वानुमान और चरम मौसम अलर्ट।' },
             { icon: '💰', iconBg: '#fff3e0', tag: 'सरकार एकीकृत',   title: 'योजना और सब्सिडी',  desc: 'सरकारी योजनाओं के लिए आवेदन करें और PM-KISAN, फसल बीमा भुगतान प्राप्त करें।' },
@@ -252,20 +242,12 @@ const landingTranslations = {
             cta: '🌤️ मौसम डैशबोर्ड देखें', ctaTo: '/weather',
           },
           {
-            emoji: '🐛', bg: 'linear-gradient(135deg,#fdecea,#ffcdd2)',
-            label: '🔬 फसल सुरक्षा',
-            title: 'फसल सुरक्षा और कीट समाधान',
-            desc: 'AI-संचालित कीट चेतावनी और विशेषज्ञ सिफारिशों के साथ फसल खतरों से आगे रहें।',
-            bullets: ['AI फोटो-आधारित रोग और कीट पहचान', 'मौसमी कीट प्रकोप अलर्ट', 'चरम मौसम फसल तनाव अलर्ट', 'इन-ऐप प्लांट डॉक्टर परामर्श', 'जैविक और रासायनिक उपचार सिफारिशें'],
-            cta: '🐛 अभी रोग पहचानें', ctaTo: '/disease-detection', reverse: true, altBg: true,
-          },
-          {
             emoji: '🛰️', bg: 'linear-gradient(135deg,#e3f2fd,#bbdefb)',
             label: '🤖 AI और रिमोट सेंसिंग',
             title: 'हर किसान की हथेली में AI और रिमोट सेंसिंग की शक्ति',
             desc: 'सैटेलाइट-आधारित फसल स्वास्थ्य निगरानी और AI-संचालित जानकारी — अब हर छोटे किसान के लिए उपलब्ध।',
             bullets: ['सैटेलाइट फील्ड स्वास्थ्य निगरानी (NDVI)', 'कटाई से पहले सटीक उपज अनुमान', 'रिमोट सेंसिंग से समस्या पहचान', 'इन-ऐप कृषि विशेषज्ञ परामर्श', 'मिट्टी लैब परीक्षण सेवा'],
-            cta: '🛰️ AI उपकरण देखें', ctaTo: '/crop-recommendation',
+            cta: '🛰️ AI उपकरण देखें', ctaTo: '/crop-recommendation', reverse: true, altBg: true,
           },
         ],
         governance: {
@@ -304,7 +286,7 @@ const landingTranslations = {
           copyright: '© 2026 AgriSathi. सर्वाधिकार सुरक्षित।',
           madeFor: "भारत के किसानों के लिए डिज़ाइन किया गया 🇮🇳",
           cols: [
-            { h: 'प्लेटफॉर्म',  links: ['फसल सिफारिश', 'मिट्टी विश्लेषण', 'रोग पहचान', 'स्मार्ट सिंचाई', 'मौसम सलाह'] },
+            { h: 'प्लेटफॉर्म',  links: ['फसल सिफारिश', 'मिट्टी विश्लेषण', 'स्मार्ट सिंचाई', 'मौसम सलाह'] },
             { h: 'सरकार',       links: ['PM-KISAN', 'फसल बीमा', 'मृदा स्वास्थ्य कार्ड', 'कृषि ऋण', 'सब्सिडी पोर्टल'] },
             { h: 'सहायता',      links: ['हेल्प डेस्क', 'विशेषज्ञ हेल्पलाइन', 'उपयोगकर्ता गाइड', 'गोपनीयता नीति', 'उपयोग की शर्तें'] },
           ],
@@ -316,7 +298,7 @@ const landingTranslations = {
       ════════════════════════════════════════════════════════ */
       bn: {
         splash: {
-          loadingWords: ['ফসল বুদ্ধিমত্তা', 'মাটি বিশ্লেষণ', 'রোগ শনাক্তকরণ', 'স্মার্ট সেচ', 'বাজার তথ্য'],
+          loadingWords: ['ফসল বুদ্ধিমত্তা', 'মাটি বিশ্লেষণ', 'স্মার্ট সেচ', 'আবহাওয়া তথ্য', 'বাজার তথ্য'],
           tagline: 'স্মার্ট কৃষি প্ল্যাটফর্ম',
           loading: 'লোড হচ্ছে',
         },
@@ -348,7 +330,7 @@ const landingTranslations = {
           helpText: 'আপনার মতামত প্রতিটি কৃষকের জন্য AgriSathi উন্নত করতে সাহায্য করে।',
           rateAgain: 'আবার রেট করুন',
           starLabels: ['খারাপ', 'মোটামুটি', 'ভালো', 'খুব ভালো', 'চমৎকার'],
-          categories: ['ফসল পরামর্শ', 'মাটি বিশ্লেষণ', 'রোগ শনাক্তকরণ', 'আবহাওয়া তথ্য', 'সরকারি প্রকল্প', 'সামগ্রিক অ্যাপ'],
+          categories: ['ফসল পরামর্শ', 'মাটি বিশ্লেষণ', 'স্মার্ট সেচ', 'আবহাওয়া তথ্য', 'সরকারি প্রকল্প', 'সামগ্রিক অ্যাপ'],
         },
         video: {
           sectionLabel: '▶️ AgriSathi কার্যক্রমে দেখুন',
@@ -359,7 +341,7 @@ const landingTranslations = {
           version: 'AgriSathi v2.0',
           caption: 'AgriSathi — স্মার্ট কৃষি প্ল্যাটফর্ম',
           madeFor: 'ভারতের কৃষকদের জন্য তৈরি 🇮🇳',
-          chips: ['🌾 ফসল পরিকল্পনা', '🧪 মাটি বিশ্লেষণ', '🐛 রোগ শনাক্তকরণ', '💧 স্মার্ট সেচ', '💰 সরকারি প্রকল্প'],
+          chips: ['🌾 ফসল পরিকল্পনা', '🧪 মাটি বিশ্লেষণ', '💧 স্মার্ট সেচ', '🌦️ আবহাওয়া পরামর্শ', '💰 সরকারি প্রকল্প'],
         },
         about: {
           label: '🌿 AgriSathi সম্পর্কে',
@@ -380,7 +362,6 @@ const landingTranslations = {
           items: [
             { icon: '🌾', iconBg: '#e8f5e9', tag: 'AI চালিত',       title: 'ফসল সুপারিশ',        desc: 'মাটি, জলবায়ু ও বাজার প্রবণতার উপর ভিত্তি করে AI-চালিত ফসল পরামর্শ।' },
             { icon: '🧪', iconBg: '#fff8e1', tag: 'ল্যাব সংযুক্ত',  title: 'মাটি স্বাস্থ্য বিশ্লেষণ', desc: 'ডিজিটাল মাটি ল্যাব রিপোর্ট এবং সার সুপারিশ।' },
-            { icon: '🐛', iconBg: '#fdecea', tag: 'ইমেজ AI',          title: 'রোগ শনাক্তকরণ',      desc: 'ফসলের ছবি আপলোড করুন — AI তাৎক্ষণিকভাবে রোগ ও চিকিৎসা চিহ্নিত করে।' },
             { icon: '💧', iconBg: '#e3f2fd', tag: 'IoT প্রস্তুত',    title: 'স্মার্ট সেচ',          desc: 'আবহাওয়া-ভিত্তিক সেচ পরামর্শ এবং স্বয়ংক্রিয় সময়সূচী।' },
             { icon: '🌦️', iconBg: '#f3e5f5', tag: 'রিয়েল-টাইম',     title: 'আবহাওয়া পরামর্শ',    desc: '১০ দিনের স্থানীয় পূর্বাভাস এবং চরম আবহাওয়া সতর্কতা।' },
             { icon: '💰', iconBg: '#fff3e0', tag: 'সরকার সংযুক্ত',  title: 'প্রকল্প ও ভর্তুকি',   desc: 'সরকারি প্রকল্পে আবেদন করুন এবং PM-KISAN, ফসল বীমা পেমেন্ট পান।' },
@@ -396,20 +377,12 @@ const landingTranslations = {
             cta: '🌤️ আবহাওয়া ড্যাশবোর্ড দেখুন', ctaTo: '/weather',
           },
           {
-            emoji: '🐛', bg: 'linear-gradient(135deg,#fdecea,#ffcdd2)',
-            label: '🔬 ফসল সুরক্ষা',
-            title: 'ফসল সুরক্ষা ও কীটপতঙ্গ সমাধান',
-            desc: 'AI-চালিত কীটপতঙ্গ সতর্কতা এবং বিশেষজ্ঞ সুপারিশ দিয়ে ফসলের হুমকির আগে থেকুন।',
-            bullets: ['AI ফটো-ভিত্তিক রোগ ও কীট শনাক্তকরণ', 'মৌসুমি কীটপতঙ্গ প্রাদুর্ভাবের সতর্কতা', 'চরম আবহাওয়া ফসল চাপ সতর্কতা', 'ইন-অ্যাপ প্ল্যান্ট ডাক্তার পরামর্শ', 'জৈব এবং রাসায়নিক চিকিৎসা সুপারিশ'],
-            cta: '🐛 এখনই রোগ শনাক্ত করুন', ctaTo: '/disease-detection', reverse: true, altBg: true,
-          },
-          {
             emoji: '🛰️', bg: 'linear-gradient(135deg,#e3f2fd,#bbdefb)',
             label: '🤖 AI ও রিমোট সেন্সিং',
             title: 'প্রতিটি কৃষকের হাতে AI ও রিমোট সেন্সিংয়ের শক্তি',
             desc: 'স্যাটেলাইট-ভিত্তিক ফসল স্বাস্থ্য পর্যবেক্ষণ এবং AI-চালিত তথ্য — এখন প্রতিটি ছোট কৃষকের জন্য।',
             bullets: ['স্যাটেলাইট ফিল্ড স্বাস্থ্য পর্যবেক্ষণ (NDVI)', 'ফসল কাটার আগে সঠিক ফলন অনুমান', 'রিমোট সেন্সিং দিয়ে সমস্যা শনাক্তকরণ', 'ইন-অ্যাপ কৃষি বিশেষজ্ঞ পরামর্শ', 'মাটি ল্যাব পরীক্ষা সেবা'],
-            cta: '🛰️ AI সরঞ্জাম দেখুন', ctaTo: '/crop-recommendation',
+            cta: '🛰️ AI সরঞ্জাম দেখুন', ctaTo: '/crop-recommendation', reverse: true, altBg: true,
           },
         ],
         governance: {
@@ -448,7 +421,7 @@ const landingTranslations = {
           copyright: '© 2026 AgriSathi. সকল অধিকার সংরক্ষিত।',
           madeFor: 'ভারতের কৃষকদের জন্য ডিজাইন করা হয়েছে 🇮🇳',
           cols: [
-            { h: 'প্ল্যাটফর্ম',  links: ['ফসল সুপারিশ', 'মাটি বিশ্লেষণ', 'রোগ শনাক্তকরণ', 'স্মার্ট সেচ', 'আবহাওয়া পরামর্শ'] },
+            { h: 'প্ল্যাটফর্ম',  links: ['ফসল সুপারিশ', 'মাটি বিশ্লেষণ', 'স্মার্ট সেচ', 'আবহাওয়া পরামর্শ'] },
             { h: 'সরকার',        links: ['PM-KISAN', 'ফসল বীমা', 'মাটি স্বাস্থ্য কার্ড', 'কৃষি ঋণ', 'ভর্তুকি পোর্টাল'] },
             { h: 'সহায়তা',      links: ['হেল্প ডেস্ক', 'বিশেষজ্ঞ হেল্পলাইন', 'ব্যবহারকারী গাইড', 'গোপনীয়তা নীতি', 'ব্যবহারের শর্তাবলী'] },
           ],
@@ -460,7 +433,7 @@ const landingTranslations = {
       ════════════════════════════════════════════════════════ */
       ta: {
         splash: {
-          loadingWords: ['பயிர் நுண்ணறிவு', 'மண் பகுப்பாய்வு', 'நோய் கண்டறிதல்', 'நுண்ணிய பாசனம்', 'சந்தை தகவல்'],
+          loadingWords: ['பயிர் நுண்ணறிவு', 'மண் பகுப்பாய்வு', 'நுண்ணிய பாசனம்', 'வானிலை தகவல்', 'சந்தை தகவல்'],
           tagline: 'நுண்ணிய வேளாண் தளம்',
           loading: 'ஏற்றுகிறது',
         },
@@ -492,7 +465,7 @@ const landingTranslations = {
           helpText: 'உங்கள் கருத்து ஒவ்வொரு விவசாயிக்கும் AgriSathi-ஐ மேம்படுத்த உதவுகிறது.',
           rateAgain: 'மீண்டும் மதிப்பிடுங்கள்',
           starLabels: ['மோசம்', 'சாதாரணம்', 'நல்லது', 'மிகவும் நல்லது', 'சிறப்பானது'],
-          categories: ['பயிர் ஆலோசனை', 'மண் பகுப்பாய்வு', 'நோய் கண்டறிதல்', 'வானிலை தகவல்', 'அரசு திட்டங்கள்', 'ஒட்டுமொத்த செயலி'],
+          categories: ['பயிர் ஆலோசனை', 'மண் பகுப்பாய்வு', 'நுண்ணிய பாசனம்', 'வானிலை தகவல்', 'அரசு திட்டங்கள்', 'ஒட்டுமொத்த செயலி'],
         },
         video: {
           sectionLabel: '▶️ AgriSathi செயலில் காணுங்கள்',
@@ -503,7 +476,7 @@ const landingTranslations = {
           version: 'AgriSathi v2.0',
           caption: 'AgriSathi — நுண்ணிய வேளாண் தளம்',
           madeFor: 'இந்தியாவின் விவசாயிகளுக்காக 🇮🇳',
-          chips: ['🌾 பயிர் திட்டமிடல்', '🧪 மண் பகுப்பாய்வு', '🐛 நோய் கண்டறிதல்', '💧 நுண்ணிய பாசனம்', '💰 அரசு திட்டங்கள்'],
+          chips: ['🌾 பயிர் திட்டமிடல்', '🧪 மண் பகுப்பாய்வு', '💧 நுண்ணிய பாசனம்', '🌦️ வானிலை ஆலோசனை', '💰 அரசு திட்டங்கள்'],
         },
         about: {
           label: '🌿 AgriSathi பற்றி',
@@ -524,7 +497,6 @@ const landingTranslations = {
           items: [
             { icon: '🌾', iconBg: '#e8f5e9', tag: 'AI இயக்கம்',      title: 'பயிர் பரிந்துரை',       desc: 'மண் வகை, காலநிலை மற்றும் சந்தை போக்குகளின் அடிப்படையில் AI பரிந்துரைகள்.' },
             { icon: '🧪', iconBg: '#fff8e1', tag: 'ஆய்வக ஒருங்கிணைப்பு', title: 'மண் ஆரோக்கிய பகுப்பாய்வு', desc: 'டிஜிட்டல் மண் ஆய்வக அறிக்கைகள் மற்றும் உரப் பரிந்துரைகள்.' },
-            { icon: '🐛', iconBg: '#fdecea', tag: 'படம் AI',           title: 'நோய் கண்டறிதல்',        desc: 'பயிரின் புகைப்படம் பதிவேற்றுங்கள் — AI உடனடியாக நோய் மற்றும் சிகிச்சையை கண்டறியும்.' },
             { icon: '💧', iconBg: '#e3f2fd', tag: 'IoT தயார்',          title: 'நுண்ணிய பாசனம்',        desc: 'வானிலை-அடிப்படையிலான பாசன ஆலோசனைகள் மற்றும் தானியங்கி அட்டவணை.' },
             { icon: '🌦️', iconBg: '#f3e5f5', tag: 'நேரடி',             title: 'வானிலை ஆலோசனை',        desc: '10 நாள் உள்ளூர் முன்னறிவிப்பு மற்றும் தீவிர வானிலை எச்சரிக்கைகள்.' },
             { icon: '💰', iconBg: '#fff3e0', tag: 'அரசு ஒருங்கிணைப்பு', title: 'திட்டம் & மானியம்',      desc: 'அரசு திட்டங்களுக்கு விண்ணப்பிக்கவும் PM-KISAN, பயிர் காப்பீடு பெறவும்.' },
@@ -540,20 +512,12 @@ const landingTranslations = {
             cta: '🌤️ வானிலை டாஷ்போர்டு காண்க', ctaTo: '/weather',
           },
           {
-            emoji: '🐛', bg: 'linear-gradient(135deg,#fdecea,#ffcdd2)',
-            label: '🔬 பயிர் பாதுகாப்பு',
-            title: 'பயிர் பாதுகாப்பு & பூச்சி தீர்வுகள்',
-            desc: 'AI-இயக்கப்படும் பூச்சி முன்னறிவிப்பு மற்றும் நிபுணர் பரிந்துரைகளுடன் பயிர் அச்சுறுத்தல்களுக்கு முன்னதாக இருங்கள்.',
-            bullets: ['AI புகைப்படம் அடிப்படையிலான நோய் & பூச்சி அடையாளம்', 'மேசோகால பூச்சி தாக்குதல் எச்சரிக்கைகள்', 'தீவிர வானிலை பயிர் அழுத்த எச்சரிக்கைகள்', 'உள்-செயலி தாவர மருத்துவர் ஆலோசனை', 'இயற்கை மற்றும் இரசாயன சிகிச்சை பரிந்துரைகள்'],
-            cta: '🐛 இப்போது நோயை கண்டறியுங்கள்', ctaTo: '/disease-detection', reverse: true, altBg: true,
-          },
-          {
             emoji: '🛰️', bg: 'linear-gradient(135deg,#e3f2fd,#bbdefb)',
             label: '🤖 AI & தொலை உணர்வு',
             title: 'ஒவ்வொரு விவசாயியின் கையிலும் AI & தொலை உணர்வின் சக்தி',
             desc: 'செயற்கைக்கோள் அடிப்படையிலான பயிர் ஆரோக்கிய கண்காணிப்பு இப்போது ஒவ்வொரு சிறு விவசாயிக்கும்.',
             bullets: ['செயற்கைக்கோள் வயல் ஆரோக்கிய கண்காணிப்பு (NDVI)', 'அறுவடைக்கு முன் துல்லியமான மகசூல் மதிப்பீடு', 'தொலை உணர்வு மூலம் ஆரம்ப சிக்கல் கண்டறிதல்', 'உள்-செயலி வேளாண் நிபுணர் ஆலோசனைகள்', 'மண் ஆய்வக சோதனை சேவை'],
-            cta: '🛰️ AI கருவிகளை ஆராயுங்கள்', ctaTo: '/crop-recommendation',
+            cta: '🛰️ AI கருவிகளை ஆராயுங்கள்', ctaTo: '/crop-recommendation', reverse: true, altBg: true,
           },
         ],
         governance: {
@@ -592,7 +556,7 @@ const landingTranslations = {
           copyright: '© 2026 AgriSathi. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',
           madeFor: 'இந்தியாவின் விவசாயிகளுக்காக வடிவமைக்கப்பட்டது 🇮🇳',
           cols: [
-            { h: 'தளம்',      links: ['பயிர் பரிந்துரை', 'மண் பகுப்பாய்வு', 'நோய் கண்டறிதல்', 'நுண்ணிய பாசனம்', 'வானிலை ஆலோசனை'] },
+            { h: 'தளம்',      links: ['பயிர் பரிந்துரை', 'மண் பகுப்பாய்வு', 'நுண்ணிய பாசனம்', 'வானிலை ஆலோசனை'] },
             { h: 'அரசு',      links: ['PM-KISAN', 'பயிர் காப்பீடு', 'மண் ஆரோக்கிய அட்டை', 'வேளாண் கடன்கள்', 'மானியம் தளம்'] },
             { h: 'ஆதரவு',    links: ['உதவி மேசை', 'நிபுணர் உதவி எண்', 'பயனர் வழிகாட்டி', 'தனியுரிமை கொள்கை', 'பயன்பாட்டு விதிமுறைகள்'] },
           ],

@@ -4,14 +4,9 @@
  * language-specific audio (bn-IN, hi-IN, en-IN).
  */
 
-let currentAudio = null;
+import { getApiBaseUrl } from '../utils/serverConfig';
 
-const getApiBaseUrl = () => {
-  if (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_URL) {
-    return process.env.REACT_APP_API_URL;
-  }
-  return 'http://localhost:5180/api/v1';
-};
+let currentAudio = null;
 
 /**
  * Stops and clears any currently playing audio.

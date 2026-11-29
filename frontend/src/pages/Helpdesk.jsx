@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import helpdeskTranslations from '../i18n/Helpdesktranslations';
+import api from '../services/api';
+import { enqueueOfflineAction } from '../utils/offlineSyncQueue';
 
 /* ════════════════════════════════════════════════════════════════════
    HELPDESK — MULTILINGUAL
@@ -38,16 +40,66 @@ const Helpdesk = () => {
     cat => !selectedCategory || cat.id === selectedCategory
   );
 
-  const handleOfficerSubmit = () => {
+  const handleOfficerSubmit = async () => {
     if (!officerForm.name || !officerForm.phone || !officerForm.district || !officerForm.topic) return;
     setOfficerSubmitting(true);
-    setTimeout(() => { setOfficerSubmitting(false); setOfficerSubmitted(true); }, 1000);
+    try {
+      await api.post('/feedback/helpdesk', {
+        type: 'helpdesk_officer_inquiry',
+        name: officerForm.name,
+        phone: officerForm.phone,
+        district: officerForm.district,
+        topic: officerForm.topic,
+        message: officerForm.message,
+      });
+      setOfficerSubmitted(true);
+    } catch (_) {
+      enqueueOfflineAction({
+        url: '/feedback/helpdesk',
+        method: 'POST',
+        body: {
+          type: 'helpdesk_officer_inquiry',
+          name: officerForm.name,
+          phone: officerForm.phone,
+          district: officerForm.district,
+          topic: officerForm.topic,
+          message: officerForm.message,
+        },
+      });
+      setOfficerSubmitted(true);
+    } finally {
+      setOfficerSubmitting(false);
+    }
   };
 
-  const handleComplaintSubmit = () => {
+  const handleComplaintSubmit = async () => {
     if (!complaintForm.name || !complaintForm.email || !complaintForm.category || !complaintForm.description) return;
     setComplaintSubmitting(true);
-    setTimeout(() => { setComplaintSubmitting(false); setComplaintSubmitted(true); }, 1000);
+    try {
+      await api.post('/feedback/helpdesk', {
+        type: 'helpdesk_complaint',
+        name: complaintForm.name,
+        email: complaintForm.email,
+        category: complaintForm.category,
+        description: complaintForm.description,
+      });
+      setComplaintSubmitted(true);
+    } catch (_) {
+      enqueueOfflineAction({
+        url: '/feedback/helpdesk',
+        method: 'POST',
+        body: {
+          type: 'helpdesk_complaint',
+          name: complaintForm.name,
+          email: complaintForm.email,
+          category: complaintForm.category,
+          description: complaintForm.description,
+        },
+      });
+      setComplaintSubmitted(true);
+    } finally {
+      setComplaintSubmitting(false);
+    }
   };
 
   return (

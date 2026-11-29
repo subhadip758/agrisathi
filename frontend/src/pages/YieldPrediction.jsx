@@ -3,8 +3,10 @@ import YieldMethodSelector from '../components/yield/YieldMethodSelector';
 import FarmerFriendlyFormSteps from '../components/yield/FarmerFriendlyForm';
 import YieldPredictionForm from '../components/yield/YieldPredictionForm';
 import YieldResultCard from '../components/yield/YieldResultCard';
+import FarmProfitLedger from '../components/yield/FarmProfitLedger';
 import { useLanguage } from '../context/LanguageContext';
 import yieldTranslations from '../i18n/Yieldtranslations';
+import { saveFarmerSectionInput } from '../utils/farmerContextStore';
 
 const YieldPrediction = () => {
   const { language } = useLanguage();
@@ -15,7 +17,10 @@ const YieldPrediction = () => {
 
   const handleModeSelect = (mode) => { setSelectedMode(mode); setResult(null); };
   const handleBackToSelection = () => { setSelectedMode(null); setResult(null); };
-  const handlePredictionReceived = (predictionResult) => { setResult(predictionResult); };
+  const handlePredictionReceived = (predictionResult) => {
+    setResult(predictionResult);
+    saveFarmerSectionInput('yield', { mode: selectedMode, predictionResult });
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -57,6 +62,8 @@ const YieldPrediction = () => {
             </div>
           </div>
         )}
+
+        <FarmProfitLedger />
       </div>
     </div>
   );

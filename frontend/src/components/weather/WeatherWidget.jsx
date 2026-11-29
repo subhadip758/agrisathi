@@ -1,25 +1,36 @@
 import React, { useEffect, useState } from 'react';
 import weatherService from '../../services/weatherService';
+import dataBridgeService from '../../services/dataBridgeService';
+import { useLanguage } from '../../context/LanguageContext';
 
 const WeatherWidget = ({ city }) => {
+  const { language } = useLanguage();
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const resolvedCity = city || dataBridgeService.getProfileSnapshot().city || 'Barasat';
+
+  const wTxt = {
+    en: { title: 'Current Weather', feelsLike: 'Feels like', humidity: 'Humidity', wind: 'Wind Speed', pressure: 'Pressure', clouds: 'Cloudiness', updated: 'Updated', retry: 'Retry', err: 'Failed to fetch weather data' },
+    hi: { title: 'वर्तमान मौसम', feelsLike: 'महसूस तापमान', humidity: 'नमी', wind: 'हवा की गति', pressure: 'दबाव', clouds: 'बादल', updated: 'अपडेट', retry: 'पुनः प्रयास करें', err: 'मौसम डेटा लोड नहीं हो सका' },
+    bn: { title: 'বর্তমান আবহাওয়া', feelsLike: 'অনুভূত তাপমাত্রা', humidity: 'আর্দ্রতা', wind: 'বাতাসের গতি', pressure: 'বায়ুচাপ', clouds: 'মেঘলা', updated: 'আপডেট', retry: 'আবার চেষ্টা করুন', err: 'আবহাওয়ার তথ্য লোড করা যায়নি' },
+  }[language] || { title: 'Current Weather', feelsLike: 'Feels like', humidity: 'Humidity', wind: 'Wind Speed', pressure: 'Pressure', clouds: 'Cloudiness', updated: 'Updated', retry: 'Retry', err: 'Failed to fetch weather data' };
 
   useEffect(() => {
     fetchWeather();
-  }, [city]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resolvedCity]);
 
   const fetchWeather = async () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await weatherService.getCurrentWeather(city);
+      const response = await weatherService.getCurrentWeather(resolvedCity);
       if (response.success) {
         setWeather(response.data);
       }
     } catch (err) {
-      setError('Failed to fetch weather data');
+      setError(wTxt.err);
     } finally {
       setLoading(false);
     }
@@ -71,7 +82,7 @@ const WeatherWidget = ({ city }) => {
             onClick={fetchWeather}
             className="mt-2 text-sm text-blue-600 hover:text-blue-700"
           >
-            Retry
+            {wTxt.retry}
           </button>
         </div>
       </div>
@@ -86,7 +97,7 @@ const WeatherWidget = ({ city }) => {
     <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
       <div className="flex items-start justify-between mb-4">
         <div>
-          <h3 className="text-lg font-semibold opacity-90">Current Weather</h3>
+          <h3 className="text-lg font-semibold opacity-90">{wTxt.title}</h3>
           <p className="text-sm opacity-75">{weather.location?.name}</p>
         </div>
         <button
@@ -106,7 +117,7 @@ const WeatherWidget = ({ city }) => {
             {Math.round(weather.temperature)}°C
           </div>
           <p className="text-lg capitalize opacity-90">{weather.description}</p>
-          <p className="text-sm opacity-75">Feels like {Math.round(weather.feelsLike)}°C</p>
+          <p className="text-sm opacity-75">{wTxt.feelsLike} {Math.round(weather.feelsLike)}°C</p>
         </div>
         <div className="text-7xl">
           {getWeatherIcon(weather.weather)}
@@ -119,7 +130,7 @@ const WeatherWidget = ({ city }) => {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
           </svg>
           <div>
-            <p className="text-xs opacity-75">Humidity</p>
+            <p className="text-xs opacity-75">{wTxt.humidity}</p>
             <p className="text-sm font-semibold">{weather.humidity}%</p>
           </div>
         </div>
@@ -129,7 +140,7 @@ const WeatherWidget = ({ city }) => {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
           </svg>
           <div>
-            <p className="text-xs opacity-75">Wind Speed</p>
+            <p className="text-xs opacity-75">{wTxt.wind}</p>
             <p className="text-sm font-semibold">{weather.windSpeed} km/h</p>
           </div>
         </div>
@@ -139,7 +150,7 @@ const WeatherWidget = ({ city }) => {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
           </svg>
           <div>
-            <p className="text-xs opacity-75">Pressure</p>
+            <p className="text-xs opacity-75">{wTxt.pressure}</p>
             <p className="text-sm font-semibold">{weather.pressure} hPa</p>
           </div>
         </div>
@@ -149,7 +160,7 @@ const WeatherWidget = ({ city }) => {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
           </svg>
           <div>
-            <p className="text-xs opacity-75">Cloudiness</p>
+            <p className="text-xs opacity-75">{wTxt.clouds}</p>
             <p className="text-sm font-semibold">{weather.cloudiness}%</p>
           </div>
         </div>
@@ -158,7 +169,7 @@ const WeatherWidget = ({ city }) => {
       {weather.timestamp && (
         <div className="mt-4 pt-4 border-t border-white/20 text-center">
           <p className="text-xs opacity-75">
-            Updated: {new Date(weather.timestamp).toLocaleTimeString('en-IN', {
+            {wTxt.updated}: {new Date(weather.timestamp).toLocaleTimeString('en-IN', {
               hour: '2-digit',
               minute: '2-digit'
             })}

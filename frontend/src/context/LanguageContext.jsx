@@ -26,6 +26,12 @@ export const LanguageProvider = ({ children }) => {
   };
 
   useEffect(() => {
+    try {
+      document.documentElement.lang = language;
+    } catch (_) {}
+  }, [language]);
+
+  useEffect(() => {
     const handleStorageChange = () => {
       const stored = localStorage.getItem('agrisathi_lang');
       if (stored && languages.includes(stored) && stored !== language) {

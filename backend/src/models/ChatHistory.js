@@ -42,7 +42,13 @@ const chatHistorySchema = new mongoose.Schema({
         tokens: Number,
         model: String,
         processingTime: Number,
-        confidence: Number
+        confidence: Number,
+        detectedLanguage: String,
+        hasImage: Boolean,
+        isDiseaseDetection: Boolean,
+        needsCropSelection: Boolean,
+        availableCrops: [mongoose.Schema.Types.Mixed],
+        diseaseDetection: mongoose.Schema.Types.Mixed,
       },
       attachments: [{
         type: {
@@ -57,7 +63,6 @@ const chatHistorySchema = new mongoose.Schema({
         type: String,
         enum: [
           'crop-recommendation',
-          'disease-identification',
           'pest-control',
           'soil-analysis',
           'irrigation-advice',
@@ -73,9 +78,11 @@ const chatHistorySchema = new mongoose.Schema({
       },
       entities: [entitySchema],
       feedback: {
-        rating: { type: Number, min: 1, max: 5 },
+        rating: { type: String, enum: ['like', 'dislike'] },
         helpful: Boolean,
         comment: String,
+        suggestedCrop: String,
+        suggestedDisease: String,
         submittedAt: Date
       }
     }],
@@ -190,10 +197,6 @@ const chatHistorySchema = new mongoose.Schema({
     cropRecommendations: [{
       type: mongoose.Schema.Types.ObjectId,
       ref: 'CropRecommendation'
-    }],
-    diseaseDetections: [{
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'DiseaseDetection'
     }],
     soilAnalyses: [{
       type: mongoose.Schema.Types.ObjectId,

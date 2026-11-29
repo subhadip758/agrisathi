@@ -14,15 +14,17 @@ import Footer from './components/common/Footer';
 import PrivateRoute from './components/auth/PrivateRoute';
 import ErrorBoundaryWrapper from './components/common/ErrorBoundaryWrapper';
 import FloatingChatButton from './components/chatbot/Floatingchatbutton';
+import { getApiBaseUrl, getHealthUrl, isCapacitorNative, probeAndSelectReachableHost } from './utils/serverConfig';
+import { flushOfflineQueue } from './utils/offlineSyncQueue';
 
 // Pages
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import ForgotPassword from './pages/ForgotPassword';
 import Dashboard from './pages/Dashboard';
 import SoilAnalysis from './pages/SoilAnalysis';
 import WeatherAdvisory from './pages/WeatherAdvisory';
 import IrrigationPlanner from './pages/IrrigationPlanner';
-import DiseaseDetection from './pages/DiseaseDetection';
 import WaterAnalytics from './pages/WaterAnalytics';
 import YieldPrediction from './pages/YieldPrediction';
 import Helpdesk from './pages/Helpdesk';
@@ -33,9 +35,8 @@ import Privacypolicy from './pages/Privacypolicy';
 import Termsandconditions from './pages/Termsandconditions';
 import Marketplace from './pages/Marketplace';
 import GovernmentSchemes from './pages/GovernmentSchemes';
-import CropAlerts from './pages/CropAlerts';
-import AdminDashboard from './pages/AdminDashboard';
 import Community from './pages/Community';
+import PlantDiseaseDetection from './pages/PlantDiseaseDetection';
 
 // ── Offline system — lazy loaded so a missing/broken file never crashes the main app
 const Offline = lazy(() =>
@@ -76,7 +77,6 @@ class OfflineErrorBoundary extends React.Component {
 
 const HEALTH_CHECK_INTERVAL = 3000;
 const HEALTH_TIMEOUT = 4000;
-const HEALTH_URL = process.env.REACT_APP_API_URL ? `${process.env.REACT_APP_API_URL.replace(/\/api\/v1\/?$/, '')}/health` : '/health';
 
 async function pingBackend() {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -85,7 +85,7 @@ async function pingBackend() {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), HEALTH_TIMEOUT);
-    const res = await fetch(HEALTH_URL, {
+    const res = await fetch(getHealthUrl(), {
       method: 'GET',
       headers: {
         'Bypass-Tunnel-Reminder': 'true',
@@ -98,6 +98,10 @@ async function pingBackend() {
     clearTimeout(timer);
     if (res.ok) return true;
   } catch {
+    if (isCapacitorNative()) {
+      const host = await probeAndSelectReachableHost();
+      if (host) return true;
+    }
     // Fallthrough to browser online state when backend health check times out
   }
   return typeof navigator !== 'undefined' ? navigator.onLine : true;
@@ -131,11 +135,13 @@ function App() {
       if (!cancelled) {
         setIsOnline(online);
         if (online) {
+          flushOfflineQueue().catch(() => {});
           setBackOnline(true);
           setTimeout(() => window.location.reload(), 1500);
         }
       }
     };
+    flushOfflineQueue().catch(() => {});
 
     window.addEventListener('offline', handleOffline);
     window.addEventListener('online', handleOnline);
@@ -239,6 +245,7 @@ function AppContent() {
     <Routes>
       <Route path="/login"  element={<Login />}  />
       <Route path="/signup" element={<Signup />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
 
       <Route
         path="/*"
@@ -252,30 +259,92 @@ function AppContent() {
   );
 }
 
+function FeatureDisabledNotice({ name }) {
+  return (
+    <div className="max-w-lg mx-auto mt-16 bg-white border border-amber-200 rounded-2xl p-8 text-center shadow-sm">
+      <div className="text-4xl mb-3">🛠️</div>
+      <h2 className="text-xl font-bold text-gray-800 mb-2">{name} is temporarily unavailable</h2>
+      <p className="text-sm text-gray-600">
+        This feature has been temporarily paused by the AgriSathi administrator. Please check back later.
+      </p>
+    </div>
+  );
+}
+
 function MainLayout() {
+  const [platformConfig, setPlatformConfig] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadConfig = async () => {
+      try {
+        const res = await fetch(`${getApiBaseUrl()}/admin/public-config`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (!cancelled && data?.config) setPlatformConfig(data.config);
+        }
+      } catch (_) {}
+    };
+    loadConfig();
+    const timer = setInterval(loadConfig, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, []);
+
+  if (platformConfig?.maintenanceMode?.enabled) {
+    return (
+      <div className="min-h-screen bg-emerald-50 flex items-center justify-center p-6">
+        <div className="max-w-md bg-white border border-emerald-200 rounded-2xl p-8 text-center shadow-lg">
+          <div className="text-5xl mb-4">🌾</div>
+          <h1 className="text-2xl font-bold text-emerald-900 mb-2">AgriSathi Maintenance</h1>
+          <p className="text-sm text-gray-600">
+            {platformConfig.maintenanceMode.message || 'AgriSathi is currently undergoing scheduled maintenance. Please check back shortly.'}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const features = platformConfig?.features || {};
+  const announcement = platformConfig?.announcement;
+  const isFeatureOn = (key) => features[key] !== false;
+
+  const announcementStyle =
+    announcement?.severity === 'urgent'
+      ? 'bg-red-600 text-white'
+      : announcement?.severity === 'warning'
+      ? 'bg-amber-500 text-slate-900'
+      : 'bg-emerald-700 text-white';
+
   return (
     <div className="flex flex-col h-screen overflow-hidden relative">
+      {announcement?.enabled && announcement?.message && (
+        <div className={`${announcementStyle} px-4 py-2 text-xs md:text-sm font-semibold text-center shadow-sm z-40`}>
+          {announcement.title ? <span className="font-bold mr-2">📢 {announcement.title}:</span> : '📢 '}
+          <span>{announcement.message}</span>
+        </div>
+      )}
       <Navbar />
       <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
         <Routes>
           <Route path="/"                    element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard"           element={<Dashboard />} />
-          <Route path="/soil-analysis"       element={<SoilAnalysis />} />
-          <Route path="/weather"             element={<WeatherAdvisory />} />
-          <Route path="/irrigation"          element={<IrrigationPlanner />} />
-          <Route path="/disease-detection"   element={<DiseaseDetection />} />
-          <Route path="/market"              element={<Marketplace />} />
-          <Route path="/schemes"             element={<GovernmentSchemes />} />
-          <Route path="/alerts"              element={<CropAlerts />} />
-          <Route path="/admin"               element={<AdminDashboard />} />
-          <Route path="/water-analytics"     element={<WaterAnalytics />} />
-          <Route path="/yield-prediction"    element={<YieldPrediction />} />
+          <Route path="/plant-doctor"        element={isFeatureOn('plantDoctor') ? <PlantDiseaseDetection /> : <FeatureDisabledNotice name="Plant Doctor" />} />
+          <Route path="/soil-analysis"       element={isFeatureOn('soilAnalysis') ? <SoilAnalysis /> : <FeatureDisabledNotice name="Soil Analysis" />} />
+          <Route path="/weather"             element={isFeatureOn('weather') ? <WeatherAdvisory /> : <FeatureDisabledNotice name="Weather Advisory" />} />
+          <Route path="/irrigation"          element={isFeatureOn('irrigation') ? <IrrigationPlanner /> : <FeatureDisabledNotice name="Irrigation Planner" />} />
+          <Route path="/market"              element={isFeatureOn('marketplace') ? <Marketplace /> : <FeatureDisabledNotice name="Marketplace" />} />
+          <Route path="/schemes"             element={isFeatureOn('schemes') ? <GovernmentSchemes /> : <FeatureDisabledNotice name="Government Schemes" />} />
+          <Route path="/water-analytics"     element={isFeatureOn('waterAnalytics') ? <WaterAnalytics /> : <FeatureDisabledNotice name="Water Analytics" />} />
+          <Route path="/yield-prediction"    element={isFeatureOn('yieldPrediction') ? <YieldPrediction /> : <FeatureDisabledNotice name="Yield Prediction" />} />
           <Route path="/helpdesk"            element={<Helpdesk />} />
           <Route path="/profile"             element={<Profile />} />
           <Route path="/settings"            element={<Settings />} />
           <Route path="/crop-recommendation" element={<Navigate to="/soil-analysis" replace />} />
           <Route path="/register"            element={<Signup />} />
-          <Route path="/community"           element={<Community />} />
+          <Route path="/community"           element={isFeatureOn('community') ? <Community /> : <FeatureDisabledNotice name="Community" />} />
           <Route path="/notifications"       element={<Notifications />} />
           <Route path="/privacy"             element={<Privacypolicy />} />
           <Route path="/terms"              element={<Termsandconditions />} />
@@ -289,7 +358,7 @@ function MainLayout() {
       </main>
       <Footer />
       {/* Global Floating Chatbot Icon rendered across ALL pages */}
-      <FloatingChatButton />
+      {isFeatureOn('chatbot') && <FloatingChatButton />}
     </div>
   );
 }

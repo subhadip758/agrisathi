@@ -29,8 +29,15 @@ const SimplifiedIrrigationForm = ({ onSubmit, loading }) => {
   const autoFetchWeatherAndLocation = async () => {
     try {
       const weatherData = await dataBridgeService.getAutoLocationAndWeather();
+      const soil = dataBridgeService.getLatestSoilData();
+      const soilStr = String(soil.soilType || weatherData.profileSoilType || '').toLowerCase();
+      const matchedSoil = soilStr.includes('sand') ? 'Sandy' : soilStr.includes('clay') ? 'Clay' : 'Loamy';
+      const profCrop = String(weatherData.profileCrop || '').trim();
       setFormData(prev => ({
         ...prev,
+        farmSize: prev.farmSize || (weatherData.landSize ? String(weatherData.landSize) : ''),
+        cropType: prev.cropType || profCrop || '',
+        soilType: prev.soilType || matchedSoil,
         temperature: weatherData.temperature || prev.temperature,
         humidity: weatherData.humidity || prev.humidity,
         rainfall: weatherData.rainfall || prev.rainfall,

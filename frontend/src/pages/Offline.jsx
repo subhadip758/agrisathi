@@ -29,11 +29,9 @@ const UI_TEXT = {
   backOnline:   { en: "✅ Back online! Redirecting…", hi: "✅ वापस ऑनलाइन! पुनर्निर्देशित…", bn: "✅ আবার অনলাইন! পুনর্নির্দেশিত…" },
 };
 
-// Injected global styles for neon wave animations
+// Offline-safe system font stack (never depends on external Google Fonts CDN)
 const NeonStyles = () => (
   <style>{`
-    @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap');
-
     :root {
       --neon-primary:   #00ff88;
       --neon-mid:       #00e676;

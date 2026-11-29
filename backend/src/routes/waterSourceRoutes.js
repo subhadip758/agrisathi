@@ -36,6 +36,7 @@ router.get('/recommendation', waterSourceController.getRecommendation);
  * @access  Private
  */
 router.get('/analytics/by-type', waterSourceController.getUsageBySourceType);
+router.get('/usage/history', waterSourceController.getUsageHistory);
 
 // ============================================
 // CRUD ROUTES

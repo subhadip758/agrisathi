@@ -88,7 +88,6 @@ const updateProfileSchema = Joi.object({
       push: Joi.boolean().optional(),
       weather: Joi.boolean().optional(),
       irrigation: Joi.boolean().optional(),
-      disease: Joi.boolean().optional(),
       market: Joi.boolean().optional()
     }).optional()
   }).optional()

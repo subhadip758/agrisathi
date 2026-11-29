@@ -58,8 +58,11 @@ const YieldPredictionForm = ({ onPredictionReceived }) => {
       const soil = dataBridgeService.getLatestSoilData();
       const weather = await dataBridgeService.getAutoLocationAndWeather();
 
+      const matchedCrop = CROPS.find((c) => String(weather.profileCrop || '').toLowerCase().includes(c.toLowerCase())) || '';
       setFormData(prev => ({
         ...prev,
+        crop: prev.crop || matchedCrop,
+        farmSize: weather.landSize || prev.farmSize,
         nitrogen: soil.nitrogen || prev.nitrogen || 60,
         phosphorus: soil.phosphorus || prev.phosphorus || 45,
         potassium: soil.potassium || prev.potassium || 50,
@@ -68,8 +71,8 @@ const YieldPredictionForm = ({ onPredictionReceived }) => {
         temperature: weather.temperature || prev.temperature || 28,
         humidity: weather.humidity || prev.humidity || 65,
         rainfall: weather.rainfall || prev.rainfall || 100,
-        state: prev.state || 'West Bengal',
-        district: weather.city || prev.district || 'Durgapur'
+        state: weather.state || prev.state || 'West Bengal',
+        district: weather.district || weather.city || prev.district || 'Barasat'
       }));
 
       const msg = language === 'bn'

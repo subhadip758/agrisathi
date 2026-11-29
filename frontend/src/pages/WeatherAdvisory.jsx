@@ -5,6 +5,8 @@ import weatherTranslations from "../i18n/weather";
 import WeatherAdvisoryCard from "../components/weather/WeatherAdvisoryCard";
 import FloatingChatButton from '../components/chatbot/Floatingchatbutton';
 import weatherService from '../services/weatherService';
+import { saveFarmerSectionInput } from '../utils/farmerContextStore';
+import dataBridgeService from '../services/dataBridgeService';
 
 /* ═══════════════════════════════════════════════════════════ STYLES ══ */
 const WA_STYLES = `
@@ -465,6 +467,14 @@ const WeatherAdvisory = () => {
         setForecast(d.forecast || d.dailyForecast || []);
         setInsights(d.agriculturalInsights || {});
         setAdvisories(d.agriculturalInsights?.alerts || d.advisories || []);
+        const locObj = d.location || { formattedName: city || 'Barasat, North 24 Parganas, West Bengal', coordinates: { lat: lat || 22.7243, lon: lon || 88.4754 } };
+        saveFarmerSectionInput('weather', {
+          location: locObj.formattedName || locObj.name || city,
+          coordinates: locObj.coordinates || { lat: lat || 22.7243, lon: lon || 88.4754 },
+          current: d.current || d.weather || {},
+          forecast: (d.forecast || d.dailyForecast || []).slice(0, 7),
+          insights: d.agriculturalInsights || {},
+        });
       }
     } catch (err) {
       console.error('Weather load error:', err);
@@ -479,10 +489,12 @@ const WeatherAdvisory = () => {
     setLocStatus('detecting');
     setLocMessage('Requesting GPS location permission...');
 
+    const profileCity = dataBridgeService.getProfileSnapshot().city || 'Barasat';
+
     if (!navigator.geolocation) {
       setLocStatus('denied');
-      setLocMessage('Geolocation is not supported by your browser. Using fallback location.');
-      loadWeatherContext(22.7243, 88.4754, 'Barasat');
+      setLocMessage(`Using Profile location (${profileCity}).`);
+      loadWeatherContext(null, null, profileCity);
       return;
     }
 
@@ -496,13 +508,13 @@ const WeatherAdvisory = () => {
       (err) => {
         setLocStatus('denied');
         if (err.code === err.PERMISSION_DENIED) {
-          setLocMessage('Location permission denied. Please allow GPS access or search city manually.');
+          setLocMessage(`Using Profile location (${profileCity}). Allow GPS or search another city.`);
         } else if (err.code === err.TIMEOUT) {
-          setLocMessage('Location request timed out. Using fallback location.');
+          setLocMessage(`GPS timed out. Using Profile location (${profileCity}).`);
         } else {
-          setLocMessage('Unable to detect precise GPS position. Using default location.');
+          setLocMessage(`Using Profile location (${profileCity}).`);
         }
-        loadWeatherContext(22.7243, 88.4754, 'Barasat');
+        loadWeatherContext(null, null, profileCity);
       },
       { timeout: 12000, enableHighAccuracy: true, maximumAge: 0 }
     );

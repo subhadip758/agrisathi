@@ -1,6 +1,9 @@
 import React from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 
 const WeatherAdvisoryCard = ({ advisories, t = { advisory: {} } }) => {
+  const { language } = useLanguage();
+  const advT = t?.advisory || {};
   if (!advisories || advisories.length === 0) {
     return (
       <div className="bg-white rounded-lg shadow-md p-6">
@@ -119,12 +122,14 @@ const WeatherAdvisoryCard = ({ advisories, t = { advisory: {} } }) => {
                 </div>
 
                 <p className="text-sm leading-relaxed">
-                  {t.advisory[advisory.messageKey]}
+                  {advT[advisory.messageKey] || advisory.message || advisory.category}
                 </p>
 
                 {advisory.actions && advisory.actions.length > 0 && (
                   <div className="mt-3 pt-3 border-t border-current/20">
-                    <p className="text-xs font-semibold mb-2">Recommended Actions:</p>
+                    <p className="text-xs font-semibold mb-2">
+                      {language === 'bn' ? 'প্রস্তাবিত পদক্ষেপ:' : language === 'hi' ? 'सुझाए गए कदम:' : 'Recommended Actions:'}
+                    </p>
                     <ul className="text-xs space-y-1">
                       {advisory.actions.map((action, i) => (
                         <li key={i} className="flex items-start">

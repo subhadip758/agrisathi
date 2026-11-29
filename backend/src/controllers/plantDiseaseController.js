@@ -1,0 +1,559 @@
+const fs = require('fs');
+const path = require('path');
+const mongoose = require('mongoose');
+const DiseaseFeedback = require('../models/DiseaseFeedback');
+const ApprovedDatasetSample = require('../models/ApprovedDatasetSample');
+const PlantImage = require('../models/PlantImage');
+const {
+  computeSha256,
+  saveUploadedPlantImage,
+  commitApprovedFeedbackToDataset,
+  findLearnedMatchBySha256,
+} = require('../utils/learnedDiagnosis');
+
+const ML_BASE_URL = (process.env.ML_SERVICE_URL || 'http://localhost:8000').replace(/\/$/, '');
+const HISTORY_FILE = path.join(__dirname, '../../data/plant_disease_history.json');
+
+function ensureHistoryStore() {
+  const dir = path.dirname(HISTORY_FILE);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  if (!fs.existsSync(HISTORY_FILE)) {
+    fs.writeFileSync(HISTORY_FILE, JSON.stringify([], null, 2), 'utf8');
+  }
+}
+
+function appendHistory(entry) {
+  try {
+    ensureHistoryStore();
+    const list = JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8'));
+    list.unshift(entry);
+    fs.writeFileSync(HISTORY_FILE, JSON.stringify(list.slice(0, 200), null, 2), 'utf8');
+  } catch (err) {
+    // Non-fatal logging error
+  }
+}
+
+async function forwardMultipart(mlPath, fields, filesMap) {
+  const form = new FormData();
+  Object.entries(fields).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') {
+      form.append(k, String(v));
+    }
+  });
+  Object.entries(filesMap).forEach(([fieldName, file]) => {
+    if (file && file.buffer) {
+      const blob = new Blob([file.buffer], { type: file.mimetype || 'image/jpeg' });
+      form.append(fieldName, blob, file.originalname || `${fieldName}.jpg`);
+    }
+  });
+
+  const resp = await fetch(`${ML_BASE_URL}${mlPath}`, {
+    method: 'POST',
+    body: form,
+  });
+  const data = await resp.json();
+  if (!resp.ok) {
+    const err = new Error(data.detail || 'ML service error');
+    err.status = resp.status;
+    throw err;
+  }
+  return data;
+}
+
+function extractRequiredCropHint(contextJsonRaw) {
+  if (!contextJsonRaw) return '';
+  try {
+    const parsed = typeof contextJsonRaw === 'string' ? JSON.parse(contextJsonRaw) : contextJsonRaw;
+    return String(parsed?.crop_hint || '').trim();
+  } catch (_) {
+    return '';
+  }
+}
+
+function buildLearnedPlantGuardResponse(learned, imageSha256, lang = 'en') {
+  const isHealthy = String(learned.diseaseSlug || learned.diseaseLabel || '').toLowerCase().includes('healthy');
+  const outcome = isHealthy ? 'HEALTHY_PLANT' : 'DISEASE_DIAGNOSED';
+  const cropLabel = learned.cropLabel || learned.cropSlug || 'Plant';
+  const diseaseLabel = learned.diseaseLabel || learned.diseaseSlug || 'Verified Condition';
+  const requestId = `LEARNED-${Date.now()}`;
+
+  return {
+    request_id: requestId,
+    pipeline_outcome: outcome,
+    learned_from_feedback: true,
+    model_version: 'plantguard-learned-v1',
+    image_sha256: imageSha256,
+    message: isHealthy
+      ? `Verified healthy ${cropLabel} (admin-learned model).`
+      : `Verified diagnosis: ${diseaseLabel} on ${cropLabel} (admin-learned model).`,
+    stage_a_quality: { passed: true, checks: { learned_override: true } },
+    stage_b_plant: { status: 'PLANT', plant_probability: 0.99, non_plant_probability: 0.01 },
+    stage_c_crop: {
+      crop_slug: learned.cropSlug,
+      crop_name: { en: cropLabel, hi: cropLabel, bn: cropLabel },
+      confidence: 0.98,
+    },
+    stage_d_health: {
+      status: isHealthy ? 'HEALTHY' : 'DISEASED',
+      healthy_probability: isHealthy ? 0.98 : 0.02,
+      diseased_probability: isHealthy ? 0.02 : 0.98,
+    },
+    stage_e_disease: {
+      disease_slug: learned.diseaseSlug,
+      disease_name: { en: diseaseLabel, hi: diseaseLabel, bn: diseaseLabel },
+      confidence: 0.98,
+      learned_source: learned.source,
+    },
+    instruction_sheet: isHealthy
+      ? null
+      : {
+          disease_name: diseaseLabel,
+          crop_name: cropLabel,
+          immediate_actions: [
+            `Isolate affected ${cropLabel} leaves showing ${diseaseLabel} symptoms.`,
+            'Avoid overhead watering during evening hours and improve airflow.',
+          ],
+          preventive_measures: [
+            'Monitor nearby plants daily and remove severely infected foliage.',
+            'Consult local Krishi Vigyan Kendra for crop-specific registered treatment.',
+          ],
+        },
+    references: [],
+  };
+}
+
+exports.diagnoseSingle = async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ status: 'error', message: 'Image file is required.' });
+    }
+    const cropHint = extractRequiredCropHint(req.body.context_json);
+    if (!cropHint) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Crop name is required. Please select the proper crop name before analyzing.',
+      });
+    }
+    const lang = req.body.lang || 'en';
+    const imageSha256 = computeSha256(req.file.buffer);
+    await saveUploadedPlantImage({
+      buffer: req.file.buffer,
+      mimeType: req.file.mimetype,
+      originalName: req.file.originalname,
+      userId: req.user?._id || req.user?.id || null,
+      source: 'plant_doctor',
+    });
+
+    const learned = await findLearnedMatchBySha256(imageSha256);
+    if (learned) {
+      const learnedResult = buildLearnedPlantGuardResponse(learned, imageSha256, lang);
+      appendHistory({
+        request_id: learnedResult.request_id,
+        user_id: String(req.user?._id || req.user?.id || 'anonymous'),
+        pipeline_outcome: learnedResult.pipeline_outcome,
+        crop_slug: learnedResult.stage_c_crop?.crop_slug || null,
+        crop_name: learnedResult.stage_c_crop?.crop_name || null,
+        disease_slug: learnedResult.stage_e_disease?.disease_slug || null,
+        disease_name: learnedResult.stage_e_disease?.disease_name || null,
+        confidence: 0.98,
+        source: 'plant_doctor_learned',
+        created_at: new Date().toISOString(),
+      });
+      return res.status(200).json(learnedResult);
+    }
+
+    const result = await forwardMultipart(
+      '/api/v1/diagnose',
+      { lang, context_json: req.body.context_json || '' },
+      { image: req.file }
+    );
+    result.image_sha256 = imageSha256;
+    if (result.request_id && mongoose.connection.readyState === 1) {
+      await PlantImage.updateOne({ imageSha256 }, { $set: { requestId: result.request_id } }).catch(() => {});
+    }
+    appendHistory({
+      request_id: result.request_id,
+      user_id: String(req.user?._id || req.user?.id || 'anonymous'),
+      pipeline_outcome: result.pipeline_outcome,
+      crop_slug: result.stage_c_crop?.crop_slug || null,
+      crop_name: result.stage_c_crop?.crop_name || null,
+      disease_slug: result.stage_e_disease?.disease_slug || null,
+      disease_name: result.stage_e_disease?.disease_name || null,
+      confidence: result.stage_e_disease?.confidence || null,
+      source: 'plant_doctor',
+      created_at: new Date().toISOString(),
+    });
+    return res.status(200).json(result);
+  } catch (err) {
+    return res.status(err.status || 502).json({ status: 'error', message: err.message });
+  }
+};
+
+exports.diagnoseMultiView = async (req, res) => {
+  try {
+    const closeup = req.files?.closeup_leaf?.[0];
+    if (!closeup) {
+      return res.status(400).json({ status: 'error', message: 'closeup_leaf image is required.' });
+    }
+    const cropHint = extractRequiredCropHint(req.body.context_json);
+    if (!cropHint) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Crop name is required. Please select the proper crop name before analyzing.',
+      });
+    }
+    const lang = req.body.lang || 'en';
+    const imageSha256 = computeSha256(closeup.buffer);
+    await saveUploadedPlantImage({
+      buffer: closeup.buffer,
+      mimeType: closeup.mimetype,
+      originalName: closeup.originalname,
+      userId: req.user?._id || req.user?.id || null,
+      source: 'plant_doctor',
+    });
+
+    const learned = await findLearnedMatchBySha256(imageSha256);
+    if (learned) {
+      return res.status(200).json(buildLearnedPlantGuardResponse(learned, imageSha256, lang));
+    }
+
+    const result = await forwardMultipart(
+      '/api/v1/diagnose/multi-view',
+      { lang, context_json: req.body.context_json || '' },
+      {
+        closeup_leaf: closeup,
+        whole_plant: req.files?.whole_plant?.[0],
+        leaf_underside: req.files?.leaf_underside?.[0],
+      }
+    );
+    result.image_sha256 = imageSha256;
+    return res.status(200).json(result);
+  } catch (err) {
+    return res.status(err.status || 502).json({ status: 'error', message: err.message });
+  }
+};
+
+exports.compareFollowup = async (req, res) => {
+  try {
+    const baseline = req.files?.baseline_image?.[0];
+    const followup = req.files?.followup_image?.[0];
+    if (!baseline || !followup) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Both baseline_image and followup_image are required.',
+      });
+    }
+    const result = await forwardMultipart(
+      '/api/v1/followup/compare',
+      {
+        days_elapsed: req.body.days_elapsed || '',
+        treatment_applied: req.body.treatment_applied || '',
+        lang: req.body.lang || 'en',
+      },
+      { baseline_image: baseline, followup_image: followup }
+    );
+    return res.status(200).json(result);
+  } catch (err) {
+    return res.status(err.status || 502).json({ status: 'error', message: err.message });
+  }
+};
+
+exports.proxyGet = (mlPath) => async (req, res) => {
+  try {
+    const qs = new URLSearchParams(req.query).toString();
+    const url = `${ML_BASE_URL}${mlPath}${qs ? `?${qs}` : ''}`;
+    const resp = await fetch(url);
+    const data = await resp.json();
+    return res.status(resp.status).json(data);
+  } catch (err) {
+    return res.status(502).json({ status: 'error', message: `ML service unreachable: ${err.message}` });
+  }
+};
+
+exports.proxyJsonPost = (mlPath) => async (req, res) => {
+  try {
+    const resp = await fetch(`${ML_BASE_URL}${mlPath}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req.body || {}),
+    });
+    const data = await resp.json();
+    return res.status(resp.status).json(data);
+  } catch (err) {
+    return res.status(502).json({ status: 'error', message: `ML service unreachable: ${err.message}` });
+  }
+};
+
+exports.appendHistory = appendHistory;
+
+exports.getHistory = (req, res) => {
+  ensureHistoryStore();
+  const list = JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8'));
+  const uid = req.user?._id || req.user?.id ? String(req.user._id || req.user.id) : null;
+  const filtered = uid ? list.filter((item) => String(item.user_id) === uid) : [];
+  res.status(200).json({ history: filtered });
+};
+
+exports.getFeedbackSummary = async (req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(200).json({
+        status: 'success',
+        summary: { total: 0, likes: 0, dislikes: 0, pendingReview: 0, verifiedCorrections: 0, topIssues: [] },
+      });
+    }
+    const [total, likes, dislikes, pendingReview, verifiedCorrections, topIssues] = await Promise.all([
+      DiseaseFeedback.countDocuments(),
+      DiseaseFeedback.countDocuments({ rating: 'like' }),
+      DiseaseFeedback.countDocuments({ rating: 'dislike' }),
+      DiseaseFeedback.countDocuments({ reviewStatus: 'pending_review' }),
+      DiseaseFeedback.countDocuments({ reviewStatus: 'verified_correction' }),
+      DiseaseFeedback.aggregate([
+        { $match: { rating: 'dislike', predictedDisease: { $ne: null } } },
+        { $group: { _id: { crop: '$predictedCrop', disease: '$predictedDisease' }, count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+        { $limit: 10 },
+      ]),
+    ]);
+    return res.status(200).json({
+      status: 'success',
+      summary: {
+        total,
+        likes,
+        dislikes,
+        approvalRate: total > 0 ? Number(((likes / total) * 100).toFixed(1)) : 0,
+        pendingReview,
+        verifiedCorrections,
+        topIssues,
+      },
+    });
+  } catch (err) {
+    return res.status(500).json({ status: 'error', message: err.message });
+  }
+};
+
+exports.getFeedbackQueue = async (req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(200).json({ status: 'success', items: [] });
+    }
+    const statusFilter = req.query.status || 'pending_review';
+    const query = statusFilter === 'all' ? {} : { reviewStatus: statusFilter };
+    const items = await DiseaseFeedback.find(query)
+      .populate('user', 'name email')
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+    return res.status(200).json({ status: 'success', items });
+  } catch (err) {
+    return res.status(500).json({ status: 'error', message: err.message });
+  }
+};
+
+exports.submitPlantDoctorFeedback = async (req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({ status: 'error', message: 'Database unavailable' });
+    }
+    const userId = req.user?._id || req.user?.id;
+    const {
+      requestId,
+      imageSha256,
+      rating,
+      feedbackText,
+      suggestedCrop,
+      suggestedDisease,
+      predictedOutcome,
+      predictedCrop,
+      predictedDisease,
+      predictedConfidence,
+      modelVersion,
+    } = req.body;
+
+    if (!userId || !['like', 'dislike'].includes(rating)) {
+      return res.status(400).json({ status: 'error', message: 'Valid user and rating ("like" or "dislike") are required' });
+    }
+    if (rating === 'dislike' && !String(feedbackText || suggestedDisease || '').trim()) {
+      return res.status(400).json({ status: 'error', message: 'Please provide the correct disease name or explanation' });
+    }
+
+    const sessionId = `PLANT-DOCTOR-${String(userId)}`;
+    const messageId = String(requestId || `PD-${Date.now()}`);
+
+    const existing = await DiseaseFeedback.findOne({ user: userId, sessionId, messageId });
+    if (existing) {
+      return res.status(409).json({ status: 'error', message: 'Feedback already submitted for this scan.' });
+    }
+
+    const feedback = await DiseaseFeedback.create({
+      user: userId,
+      sessionId,
+      messageId,
+      requestId: requestId || null,
+      imageSha256: imageSha256 || null,
+      rating,
+      feedbackText: String(feedbackText || '').trim(),
+      suggestedCrop: String(suggestedCrop || '').trim(),
+      suggestedDisease: String(suggestedDisease || '').trim(),
+      predictedOutcome: predictedOutcome || null,
+      predictedCrop: predictedCrop || null,
+      predictedDisease: predictedDisease || null,
+      predictedConfidence: predictedConfidence ?? null,
+      modelVersion: modelVersion || 'plantguard-v1',
+      reviewStatus: 'pending_review',
+    });
+
+    return res.status(201).json({ status: 'success', feedback });
+  } catch (err) {
+    return res.status(500).json({ status: 'error', message: err.message });
+  }
+};
+
+exports.reviewFeedback = async (req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({ status: 'error', message: 'Database unavailable' });
+    }
+    const { feedbackId } = req.params;
+    const { reviewStatus, cropSlug, diseaseSlug, reviewerNotes } = req.body;
+    if (!['verified_correct', 'verified_correction', 'rejected'].includes(reviewStatus)) {
+      return res.status(400).json({ status: 'error', message: 'Invalid reviewStatus' });
+    }
+
+    const existing = await DiseaseFeedback.findById(feedbackId);
+    if (!existing) {
+      return res.status(404).json({ status: 'error', message: 'Feedback record not found' });
+    }
+
+    const finalCrop = String(cropSlug || existing.suggestedCrop || existing.predictedCrop || '').trim();
+    const finalDisease = String(diseaseSlug || existing.suggestedDisease || existing.predictedDisease || '').trim();
+    const isApproved = reviewStatus === 'verified_correct' || reviewStatus === 'verified_correction';
+
+    const updated = await DiseaseFeedback.findByIdAndUpdate(
+      feedbackId,
+      {
+        reviewStatus,
+        usedInTraining: isApproved,
+        verifiedLabel: {
+          cropSlug: finalCrop,
+          diseaseSlug: finalDisease,
+          reviewerNotes: reviewerNotes || '',
+          reviewedBy: req.user?._id || null,
+          reviewedAt: new Date(),
+        },
+      },
+      { new: true }
+    );
+
+    let datasetSample = null;
+    if (isApproved) {
+      datasetSample = await commitApprovedFeedbackToDataset({
+        feedback: updated,
+        cropSlug: finalCrop,
+        diseaseSlug: finalDisease,
+        reviewedBy: req.user?._id || null,
+      });
+    }
+
+    return res.status(200).json({ status: 'success', feedback: updated, datasetSample });
+  } catch (err) {
+    return res.status(500).json({ status: 'error', message: err.message });
+  }
+};
+
+exports.getApprovedDataset = async (req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(200).json({ status: 'success', total: 0, trainCount: 0, valCount: 0, classCount: 0, samples: [] });
+    }
+    const samples = await ApprovedDatasetSample.find()
+      .select('-imageData')
+      .sort({ updatedAt: -1 })
+      .limit(200)
+      .lean();
+    const total = await ApprovedDatasetSample.countDocuments();
+    const trainCount = await ApprovedDatasetSample.countDocuments({ split: 'train' });
+    const valCount = await ApprovedDatasetSample.countDocuments({ split: 'val' });
+    const classes = await ApprovedDatasetSample.distinct('classLabel');
+    return res.status(200).json({
+      status: 'success',
+      format: 'plantguard-imagefolder-v1',
+      total,
+      trainCount,
+      valCount,
+      classCount: classes.length,
+      classes,
+      samples,
+    });
+  } catch (err) {
+    return res.status(500).json({ status: 'error', message: err.message });
+  }
+};
+
+exports.getApprovedDatasetImage = async (req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(404).end();
+    }
+    const sample = await ApprovedDatasetSample.findOne({
+      $or: [{ sampleId: req.params.sampleId }, { imageSha256: req.params.sampleId }],
+    }).lean();
+    if (sample?.imageData) {
+      const buf = Buffer.from(sample.imageData.buffer || sample.imageData);
+      res.setHeader('Content-Type', sample.imageMimeType || 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      return res.send(buf);
+    }
+    const raw = await PlantImage.findOne({ imageSha256: req.params.sampleId }).lean();
+    if (raw?.imageData) {
+      const buf = Buffer.from(raw.imageData.buffer || raw.imageData);
+      res.setHeader('Content-Type', raw.mimeType || 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      return res.send(buf);
+    }
+    return res.status(404).json({ status: 'error', message: 'Image not found' });
+  } catch (err) {
+    return res.status(500).json({ status: 'error', message: err.message });
+  }
+};
+
+exports.exportVerifiedTrainingData = async (req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(200).json({ status: 'success', count: 0, records: [] });
+    }
+    // Controlled learning pipeline: ONLY export human-reviewed & verified feedback, never unverified feedback
+    const verified = await DiseaseFeedback.find({
+      reviewStatus: { $in: ['verified_correct', 'verified_correction'] },
+    })
+      .sort({ updatedAt: -1 })
+      .lean();
+
+    const records = verified.map((v) => ({
+      feedback_id: String(v._id),
+      request_id: v.requestId,
+      image_sha256: v.imageSha256,
+      predicted_outcome: v.predictedOutcome,
+      predicted_crop: v.predictedCrop,
+      predicted_disease: v.predictedDisease,
+      predicted_confidence: v.predictedConfidence,
+      model_version: v.modelVersion,
+      review_status: v.reviewStatus,
+      verified_crop_slug: v.verifiedLabel?.cropSlug || v.predictedCrop || '',
+      verified_disease_slug: v.verifiedLabel?.diseaseSlug || v.predictedDisease || '',
+      farmer_feedback: v.feedbackText || '',
+      reviewed_at: v.verifiedLabel?.reviewedAt || v.updatedAt,
+    }));
+
+    return res.status(200).json({
+      status: 'success',
+      pipeline_policy: 'verified_only_controlled_retraining',
+      count: records.length,
+      records,
+    });
+  } catch (err) {
+    return res.status(500).json({ status: 'error', message: err.message });
+  }
+};

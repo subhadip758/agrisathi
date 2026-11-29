@@ -1,10 +1,11 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Loader from '../common/Loader';
 
 const PrivateRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, loading, user } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return <Loader fullScreen />;
@@ -12,6 +13,11 @@ const PrivateRoute = ({ children, requiredRole }) => {
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
+  }
+
+  // Force first-time newly registered farmers to complete mandatory profile details
+  if (user && user.profileCompleted === false && location.pathname !== '/profile') {
+    return <Navigate to="/profile?onboarding=1" replace />;
   }
 
   // Check if user has required role

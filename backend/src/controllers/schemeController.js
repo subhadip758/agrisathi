@@ -483,3 +483,5 @@ exports.ingestNewScheme = async (req, res) => {
     res.status(400).json({ success: false, error: error.message });
   }
 };
+
+exports.AUTHENTIC_TRILINGUAL_SCHEMES = AUTHENTIC_TRILINGUAL_SCHEMES;

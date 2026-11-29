@@ -673,3 +673,82 @@ exports.deleteListing = async (req, res) => {
     res.status(500).json({ success: false, error: error.message });
   }
 };
+
+// ── Official GoI CACP / PIB Minimum Support Price (MSP) Benchmarks & Optional Agmarknet Live Mandi Feed ──
+const OFFICIAL_MSP_BENCHMARKS = [
+  { crop: 'Paddy (Common)',         season: 'Kharif 2026-27', mspPerQuintal: 2441, prevPerQuintal: 2369, source: 'PIB / MoA&FW CCEA Release' },
+  { crop: 'Paddy (Grade A)',        season: 'Kharif 2026-27', mspPerQuintal: 2461, prevPerQuintal: 2389, source: 'PIB / MoA&FW CCEA Release' },
+  { crop: 'Maize',                  season: 'Kharif 2026-27', mspPerQuintal: 2410, prevPerQuintal: 2400, source: 'PIB / MoA&FW CCEA Release' },
+  { crop: 'Bajra',                  season: 'Kharif 2026-27', mspPerQuintal: 2900, prevPerQuintal: null, source: 'PIB / MoA&FW CCEA Release' },
+  { crop: 'Tur / Arhar',            season: 'Kharif 2026-27', mspPerQuintal: 8450, prevPerQuintal: null, source: 'PIB / MoA&FW CCEA Release' },
+  { crop: 'Moong',                  season: 'Kharif 2026-27', mspPerQuintal: 8780, prevPerQuintal: 8768, source: 'PIB / MoA&FW CCEA Release' },
+  { crop: 'Soyabean (Yellow)',      season: 'Kharif 2026-27', mspPerQuintal: 5708, prevPerQuintal: 5328, source: 'PIB / MoA&FW CCEA Release' },
+  { crop: 'Groundnut',              season: 'Kharif 2026-27', mspPerQuintal: 7517, prevPerQuintal: null, source: 'PIB / MoA&FW CCEA Release' },
+  { crop: 'Cotton (Medium Staple)', season: 'Kharif 2025-26', mspPerQuintal: 7710, prevPerQuintal: null, source: 'PIB / MoA&FW CCEA Release' },
+  { crop: 'Wheat',                  season: 'Rabi 2027-28',   mspPerQuintal: 2610, prevPerQuintal: 2585, source: 'PIB / MoA&FW CCEA Release' },
+  { crop: 'Gram (Chana)',           season: 'Rabi 2027-28',   mspPerQuintal: 5958, prevPerQuintal: 5875, source: 'PIB / MoA&FW CCEA Release' },
+  { crop: 'Rapeseed & Mustard',     season: 'Rabi 2027-28',   mspPerQuintal: 6613, prevPerQuintal: 6200, source: 'PIB / MoA&FW CCEA Release' },
+  { crop: 'Lentil (Masur)',         season: 'Rabi 2027-28',   mspPerQuintal: 7390, prevPerQuintal: 7000, source: 'PIB / MoA&FW CCEA Release' },
+  { crop: 'Barley',                 season: 'Rabi 2027-28',   mspPerQuintal: 2286, prevPerQuintal: 2150, source: 'PIB / MoA&FW CCEA Release' },
+];
+
+exports.getMspAndMandiBenchmarks = async (req, res) => {
+  try {
+    const { state, district, commodity } = req.query;
+    const benchmarks = OFFICIAL_MSP_BENCHMARKS.map((b) => ({
+      ...b,
+      mspPerKg: Number((b.mspPerQuintal / 100).toFixed(2)),
+    }));
+
+    let liveMandiRecords = [];
+    let liveMandiStatus = 'msp_only';
+
+    const apiKey = process.env.DATA_GOV_IN_API_KEY;
+    if (apiKey) {
+      try {
+        const params = new URLSearchParams({
+          'api-key': apiKey,
+          format: 'json',
+          limit: '15',
+        });
+        if (state) params.append('filters[state]', state);
+        if (district) params.append('filters[district]', district);
+        if (commodity) params.append('filters[commodity]', commodity);
+
+        const resp = await fetch(
+          `https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?${params.toString()}`,
+          { signal: AbortSignal.timeout(7000) }
+        );
+        if (resp.ok) {
+          const json = await resp.json();
+          if (Array.isArray(json.records) && json.records.length > 0) {
+            liveMandiRecords = json.records.map((r) => ({
+              state: r.state,
+              district: r.district,
+              market: r.market,
+              commodity: r.commodity,
+              variety: r.variety,
+              minPrice: Number(r.min_price),
+              maxPrice: Number(r.max_price),
+              modalPrice: Number(r.modal_price),
+              arrivalDate: r.arrival_date,
+            }));
+            liveMandiStatus = 'live_agmarknet';
+          }
+        }
+      } catch (_) {}
+    }
+
+    res.json({
+      success: true,
+      data: {
+        benchmarks,
+        liveMandiStatus,
+        liveMandiRecords,
+        sourceAttribution: 'Official Government of India / PIB CACP Minimum Support Prices (2025-26 to 2027-28)',
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+};

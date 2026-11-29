@@ -4,6 +4,7 @@ const marketController = require('../controllers/marketController');
 const { protect, optionalAuth } = require('../middleware/authMiddleware');
 
 router.get('/listings', marketController.getListings);
+router.get('/msp-benchmarks', marketController.getMspAndMandiBenchmarks);
 router.get('/my-listings', optionalAuth, marketController.getMyListings);
 router.get('/consent', optionalAuth, marketController.getSellerConsent);
 router.post('/consent', optionalAuth, marketController.postSellerConsent);

@@ -30,6 +30,22 @@ yarn-error.log*
 logs/
 __pycache__/
 *.pyc
+.venv/
+**/.venv/
+.pytest_cache/
+ml-services/.cache/
+ml-services/data/raw/
+ml-services/uploads/
+ml-services/models/plantguard/disease_id/convnext_tiny.pt
+ml-services/models/plantguard/disease_id/resnet34.pt
+frontend/android/.gradle/
+frontend/android/app/build/
+frontend/android/app/src/main/assets/public/
+backend/scratch/
+backend/test-*.js
+*.apk
+*.tgz
+*.zip
 
 # IDEs & System
 .DS_Store

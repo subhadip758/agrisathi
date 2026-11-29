@@ -8,9 +8,10 @@ function scoreNitrogen(obs) {
   score += ureaMap[obs.ureaUsed] ?? 0;
   if (obs.leguminousCrop === 'Yes, in last season') score += 22;
   else if (obs.leguminousCrop === 'Yes, 2–3 seasons ago') score += 10;
-  if (obs.organicManure === 'Yes – Vermicompost') score += 16;
-  else if (obs.organicManure === 'Yes – Compost') score += 13;
-  else if (obs.organicManure === 'Yes – FYM (Farm Yard Manure)') score += 10;
+  const orgN = String(obs.organicManure || '').toLowerCase();
+  if (orgN.includes('vermicompost')) score += 16;
+  else if (orgN.includes('compost')) score += 13;
+  else if (orgN.includes('fym') || orgN.includes('farm yard')) score += 10;
   if (obs.cropRotation === 'Yes, regularly') score += 8;
   else if (obs.cropRotation === 'Sometimes') score += 4;
   if (obs.yellowingLeaves === 'Yes, young leaves are yellow') score -= 30;
@@ -30,9 +31,10 @@ function scorePhosphorus(obs) {
   let score = 38;
   if (obs.dapUsed === 'Yes, regularly') score += 28;
   else if (obs.dapUsed === 'Sometimes') score += 14;
-  if (obs.organicManure === 'Yes – Vermicompost') score += 14;
-  else if (obs.organicManure === 'Yes – Compost') score += 11;
-  else if (obs.organicManure === 'Yes – FYM (Farm Yard Manure)') score += 8;
+  const orgP = String(obs.organicManure || '').toLowerCase();
+  if (orgP.includes('vermicompost')) score += 14;
+  else if (orgP.includes('compost')) score += 11;
+  else if (orgP.includes('fym') || orgP.includes('farm yard')) score += 8;
   if (obs.soilType === 'Loamy') score += 8;
   else if (obs.soilType === 'Clay') score += 4;
   else if (obs.soilType === 'Sandy') score -= 10;
@@ -60,9 +62,10 @@ function scorePotassium(obs) {
   else if (obs.soilType === 'Loamy') score += 6;
   else if (obs.soilType === 'Red soil') score -= 8;
   else if (obs.soilType === 'Sandy') score -= 16;
-  if (obs.organicManure === 'Yes – Vermicompost') score += 10;
-  else if (obs.organicManure === 'Yes – FYM (Farm Yard Manure)') score += 7;
-  else if (obs.organicManure === 'Yes – Compost') score += 8;
+  const orgK = String(obs.organicManure || '').toLowerCase();
+  if (orgK.includes('vermicompost')) score += 10;
+  else if (orgK.includes('fym') || orgK.includes('farm yard')) score += 7;
+  else if (orgK.includes('compost')) score += 8;
   if (obs.stemGrowth === 'Weak, plants fall over easily') score -= 26;
   else if (obs.stemGrowth === 'Strong and healthy') score += 8;
   if (obs.yearsOfCultivation === 'More than 10 years') score -= 10;
@@ -121,9 +124,10 @@ const soilService = {
       const response = await api.post('/soil/analyze-observation', observations);
       const resData = response.data?.data || response.data;
       if (resData) {
-        // Save to local cache as backup
+        // Save to local cache deduplicating by analysisId || _id
         const existing = soilService.getLocalHistory();
-        const updated = [resData, ...existing.filter(i => String(i._id) !== String(resData._id))];
+        const resKey = String(resData.analysisId || resData._id);
+        const updated = [resData, ...existing.filter(i => String(i.analysisId || i._id) !== resKey)];
         localStorage.setItem('agrisathi_soil_history', JSON.stringify(updated));
         return resData;
       }
@@ -139,15 +143,35 @@ const soilService = {
     return localResult;
   },
 
+  analyzeSoilHealthCard: async (labData) => {
+    const response = await api.post('/soil/analyze-shc', labData);
+    const resData = response.data?.data || response.data;
+    if (resData) {
+      const existing = soilService.getLocalHistory();
+      const resKey = String(resData.analysisId || resData._id);
+      const updated = [resData, ...existing.filter(i => String(i.analysisId || i._id) !== resKey)];
+      localStorage.setItem('agrisathi_soil_history', JSON.stringify(updated));
+    }
+    return resData;
+  },
+
   getSoilHistory: async () => {
-    let apiData = [];
     try {
       const response = await api.get('/soil/history');
       const data = response.data?.data;
-      if (Array.isArray(data) && data.length > 0) {
-        apiData = data;
-        localStorage.setItem('agrisathi_soil_history', JSON.stringify(apiData));
-        return apiData;
+      if (Array.isArray(data)) {
+        const seen = new Set();
+        const deduped = [];
+        for (const item of data) {
+          if (!item) continue;
+          const k = String(item.analysisId || item._id);
+          if (!seen.has(k)) {
+            seen.add(k);
+            deduped.push(item);
+          }
+        }
+        localStorage.setItem('agrisathi_soil_history', JSON.stringify(deduped));
+        return deduped;
       }
     } catch (err) {
       console.warn('Error fetching soil history from API:', err.message);
@@ -173,7 +197,7 @@ const soilService = {
     }
 
     const local = soilService.getLocalHistory();
-    const updated = local.filter(i => String(i._id) !== String(id));
+    const updated = local.filter(i => String(i._id) !== String(id) && String(i.analysisId || '') !== String(id));
     localStorage.setItem('agrisathi_soil_history', JSON.stringify(updated));
     return updated;
   }

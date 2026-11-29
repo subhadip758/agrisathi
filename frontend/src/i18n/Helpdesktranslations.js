@@ -43,13 +43,6 @@ const helpdeskTranslations = {
             ],
           },
           {
-            id: 'disease', title: 'Disease Detection', emoji: '🔍',
-            faqs: [
-              { question: 'What makes a good disease detection image?', answer: 'Use clear, well-lit photos taken from 6–12 inches away. Focus on the affected area and avoid blurry or dark images.' },
-              { question: 'Which diseases can be detected?',            answer: 'Our model can detect common diseases including leaf blight, powdery mildew, rust, bacterial spots, and viral infections across major crops.' },
-            ],
-          },
-          {
             id: 'technical', title: 'Technical Support', emoji: '⚙️',
             faqs: [
               { question: 'What should I do if a feature is not working?', answer: 'Try refreshing the page first. If the issue persists, clear your browser cache or try a different browser. Contact support if problems continue.' },
@@ -180,13 +173,6 @@ const helpdeskTranslations = {
             ],
           },
           {
-            id: 'disease', title: 'रोग पहचान', emoji: '🔍',
-            faqs: [
-              { question: 'रोग पहचान के लिए अच्छी तस्वीर कैसी हो?',  answer: 'स्पष्ट, अच्छी रोशनी में 15–30 सेमी की दूरी से फ़ोटो लें। प्रभावित हिस्से पर फ़ोकस करें और धुंधली या अंधेरी तस्वीरों से बचें।' },
-              { question: 'कौन-कौन से रोग पहचाने जा सकते हैं?',       answer: 'हमारा मॉडल पत्ती झुलसा, चूर्णिल फफूंदी, रतुआ, बैक्टीरियल धब्बे और वायरल संक्रमण जैसी प्रमुख बीमारियाँ पहचान सकता है।' },
-            ],
-          },
-          {
             id: 'technical', title: 'तकनीकी सहायता', emoji: '⚙️',
             faqs: [
               { question: 'अगर कोई सुविधा काम नहीं कर रही तो क्या करें?', answer: 'पहले पेज रिफ्रेश करें। अगर समस्या बनी रहे तो ब्राउज़र कैश साफ करें या अलग ब्राउज़र आज़माएं। फिर भी समस्या हो तो हमसे संपर्क करें।' },
@@ -314,13 +300,6 @@ const helpdeskTranslations = {
             faqs: [
               { question: 'ফসল সুপারিশের জন্য কী কী তথ্য দরকার?',   answer: 'সঠিক সুপারিশের জন্য মাটির NPK মান, pH স্তর, তাপমাত্রা, আর্দ্রতা এবং বৃষ্টিপাতের তথ্য প্রয়োজন।' },
               { question: 'একাধিক মৌসুমের জন্য কি সুপারিশ পাওয়া যায়?', answer: 'হ্যাঁ, আপনি খারিফ, রবি, জায়েদের মতো বিভিন্ন মৌসুমের জন্য আলাদা বিশ্লেষণ চালাতে পারেন।' },
-            ],
-          },
-          {
-            id: 'disease', title: 'রোগ সনাক্তকরণ', emoji: '🔍',
-            faqs: [
-              { question: 'রোগ সনাক্তকরণের জন্য ভালো ছবি কেমন হওয়া উচিত?', answer: '১৫–৩০ সেমি দূর থেকে স্পষ্ট, ভালো আলোতে তোলা ছবি ব্যবহার করুন। আক্রান্ত জায়গায় ফোকাস করুন এবং ঝাপসা বা অন্ধকার ছবি এড়িয়ে চলুন।' },
-              { question: 'কোন কোন রোগ সনাক্ত করা যায়?',               answer: 'আমাদের মডেল পাতা ঝলসানো, চূর্ণ-রোগ, মরিচা, ব্যাকটেরিয়াল দাগ এবং ভাইরাল সংক্রমণসহ প্রধান রোগগুলি সনাক্ত করতে পারে।' },
             ],
           },
           {

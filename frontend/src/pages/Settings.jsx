@@ -5,8 +5,9 @@ import {
   Settings as SettingsIcon, Lock, Bell, Globe, Save, Key
 } from 'lucide-react';
 import { toast } from 'react-toastify';
+import { getApiBaseUrl } from '../utils/serverConfig';
 
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5180/api/v1';
+const API_BASE = getApiBaseUrl();
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem('token');
@@ -34,7 +35,6 @@ const Settings = () => {
     emailAlerts: true,
     smsAlerts: false,
     weatherAlerts: true,
-    diseaseOutbreakAlerts: true,
     marketPriceAlerts: true,
   });
 
@@ -104,13 +104,13 @@ const Settings = () => {
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 space-y-4">
           <div className="flex items-center gap-2 border-b pb-3 text-gray-900 font-bold text-base">
             <Lock className="w-5 h-5 text-emerald-600" />
-            <span>{tr(language, 'পাসওয়ার্ড পরিবর্তন (Password Change)', 'पासवर्ड बदलें (Password Change)', 'Change Password & Security')}</span>
+            <span>{tr(language, 'পাসওয়ার্ড পরিবর্তন', 'पासवर्ड बदलें', 'Change Password & Security')}</span>
           </div>
 
           <form onSubmit={handlePasswordChangeSubmit} className="space-y-3 text-xs">
             <div>
               <label className="font-bold text-gray-700 block mb-1">
-                {tr(language, 'বর্তমান পাসওয়ার্ড (Current Password)', 'वर्तमान पासवर्ड (Current Password)', 'Current Password')}
+                {tr(language, 'বর্তমান পাসওয়ার্ড', 'वर्तमान पासवर्ड', 'Current Password')}
               </label>
               <input
                 type="password"
@@ -123,7 +123,7 @@ const Settings = () => {
 
             <div>
               <label className="font-bold text-gray-700 block mb-1">
-                {tr(language, 'নতুন পাসওয়ার্ড (New Password)', 'नया पासवर्ड (New Password)', 'New Password')}
+                {tr(language, 'নতুন পাসওয়ার্ড', 'नया पासवर्ड', 'New Password')}
               </label>
               <input
                 type="password"
@@ -136,7 +136,7 @@ const Settings = () => {
 
             <div>
               <label className="font-bold text-gray-700 block mb-1">
-                {tr(language, 'নতুন পাসওয়ার্ড নিশ্চিত করুন (Confirm New Password)', 'नया पासवर्ड पुष्टि करें (Confirm Password)', 'Confirm New Password')}
+                {tr(language, 'নতুন পাসওয়ার্ড নিশ্চিত করুন', 'नया पासवर्ड पुष्टि करें', 'Confirm New Password')}
               </label>
               <input
                 type="password"
@@ -191,7 +191,6 @@ const Settings = () => {
           <div className="space-y-3 text-xs">
             {[
               { key: 'pushNotifications', label: tr(language, 'ইন-অ্যাপ পুশ নোটিফিকেশন', 'इन-ऐप पुश सूचनाएं', 'In-App Push Notifications') },
-              { key: 'diseaseOutbreakAlerts', label: tr(language, 'রোগের প্রাদুর্ভাব জরুরী অ্যালার্ট', 'रोग प्रकोप आपातकालीन अलर्ट', 'Disease Outbreak Emergency Alerts') },
               { key: 'weatherAlerts', label: tr(language, 'আবহাওয়া এবং সেচ নোটিফিকেশন', 'मौसम एवं सिंचाई सूचनाएं', 'Weather & Irrigation Alerts') },
               { key: 'marketPriceAlerts', label: tr(language, 'মার্কেটপ্লেস ও ফসলের দাম আপডেট', 'मंडी बाज़ार एवं फ़सल मूल्य अपडेट', 'Marketplace & Price Updates') },
             ].map(item => (

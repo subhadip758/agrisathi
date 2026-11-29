@@ -5,6 +5,7 @@ import { Droplet, Plus, Edit2, Trash2, CheckCircle } from 'lucide-react';
 import waterSourceService from '../../services/waterSourceService';
 import { useLanguage } from '../../context/LanguageContext';
 import waterTranslations from '../../i18n/water';
+import { saveFarmerSectionInput } from '../../utils/farmerContextStore';
 
 ChartJS.register(ArcElement, CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend);
 
@@ -48,6 +49,11 @@ const WaterSourceDashboard = () => {
       setSources(sourceList);
       setStats(statsRes?.data || statsRes || {});
       setRecommendation(recRes?.data || recRes || {});
+      saveFarmerSectionInput('water', {
+        sources: sourceList.slice(0, 5),
+        stats: statsRes?.data || statsRes || {},
+        recommendation: recRes?.data || recRes || {},
+      });
     } catch (err) {
       setError(t.errorLoad);
     } finally {
@@ -187,23 +193,23 @@ const WaterSourceDashboard = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
             <div className="bg-white p-6 rounded-lg shadow">
               <div className="text-sm text-gray-600 mb-2">{t.statTotalSources}</div>
-              <div className="text-3xl font-bold text-blue-600">{stats.totalSources || stats.activeSourcesCount || safeSources.length}</div>
+              <div className="text-3xl font-bold text-blue-600">{stats.totalSources ?? stats.activeSourcesCount ?? safeSources.length}</div>
             </div>
             <div className="bg-white p-6 rounded-lg shadow">
               <div className="text-sm text-gray-600 mb-2">{t.statActive}</div>
-              <div className="text-3xl font-bold text-green-600">{stats.activeSources || stats.activeSourcesCount || safeSources.length}</div>
+              <div className="text-3xl font-bold text-green-600">{stats.activeSources ?? stats.activeSourcesCount ?? safeSources.length}</div>
             </div>
             <div className="bg-white p-6 rounded-lg shadow">
               <div className="text-sm text-gray-600 mb-2">{t.statTotalCapacity}</div>
-              <div className="text-3xl font-bold text-purple-600">{(Number(stats.totalCapacity) || 70000).toFixed(0)}L</div>
+              <div className="text-3xl font-bold text-purple-600">{(Number(stats.totalCapacity) || 0).toLocaleString()} L</div>
             </div>
             <div className="bg-white p-6 rounded-lg shadow">
               <div className="text-sm text-gray-600 mb-2">{t.statAvailable}</div>
-              <div className="text-3xl font-bold text-cyan-600">{(Number(stats.totalAvailable) || 53000).toFixed(0)}L</div>
+              <div className="text-3xl font-bold text-cyan-600">{(Number(stats.totalAvailable) || 0).toLocaleString()} L</div>
             </div>
             <div className="bg-white p-6 rounded-lg shadow">
               <div className="text-sm text-gray-600 mb-2">{t.stat30DayUsage}</div>
-              <div className="text-3xl font-bold text-orange-600">{(Number(stats.totalUsage30Days) || 5700).toFixed(0)}L</div>
+              <div className="text-3xl font-bold text-orange-600">{(Number(stats.totalUsage30Days) || 0).toLocaleString()} L</div>
             </div>
           </div>
         )}

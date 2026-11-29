@@ -1,6 +1,8 @@
+import { getApiBaseUrl, getMlApiBaseUrl } from './serverConfig';
+
 // API Endpoints
-export const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5180/api/v1';
-export const ML_API_BASE_URL = process.env.REACT_APP_ML_API_URL || 'http://localhost:8000/api';
+export const API_BASE_URL = getApiBaseUrl();
+export const ML_API_BASE_URL = getMlApiBaseUrl();
 
 // App Configuration
 export const APP_NAME = 'Urban Farming Platform';
@@ -75,24 +77,6 @@ export const GROWTH_STAGES = [
   { value: 'fruiting', label: 'Fruiting' },
   { value: 'maturation', label: 'Maturation' },
   { value: 'harvest', label: 'Ready to Harvest' },
-];
-
-// Disease Severities
-export const DISEASE_SEVERITIES = [
-  { value: 'mild', label: 'Mild', color: 'text-yellow-600' },
-  { value: 'moderate', label: 'Moderate', color: 'text-orange-600' },
-  { value: 'severe', label: 'Severe', color: 'text-red-600' },
-  { value: 'critical', label: 'Critical', color: 'text-red-800' },
-];
-
-// Disease Categories
-export const DISEASE_CATEGORIES = [
-  { value: 'fungal', label: 'Fungal' },
-  { value: 'bacterial', label: 'Bacterial' },
-  { value: 'viral', label: 'Viral' },
-  { value: 'pest', label: 'Pest' },
-  { value: 'nutrient-deficiency', label: 'Nutrient Deficiency' },
-  { value: 'environmental', label: 'Environmental' },
 ];
 
 // Units

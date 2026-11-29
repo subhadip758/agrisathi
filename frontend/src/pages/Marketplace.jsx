@@ -6,8 +6,10 @@ import {
   ShieldAlert, Phone, Trash2, Upload, X
 } from 'lucide-react';
 import { toast } from 'react-toastify';
+import MspBenchmarksCard from '../components/market/MspBenchmarksCard';
+import { getApiBaseUrl } from '../utils/serverConfig';
 
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5180/api/v1';
+const API_BASE = getApiBaseUrl();
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem('token');
@@ -505,6 +507,9 @@ const Marketplace = () => {
           </button>
         </div>
       </div>
+
+      {/* ── Official GoI MSP Benchmarks & Mandi Reference ── */}
+      <MspBenchmarksCard />
 
       {/* ── 🛒 BUYER EXPERIENCE SECTION ───────────────────────────────────── */}
       {userRoleMode === 'buyer' && (

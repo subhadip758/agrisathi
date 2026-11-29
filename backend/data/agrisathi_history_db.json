@@ -1,41 +1,266 @@
 {
-  "users": [],
+  "users": [
+    {
+      "_id": "USER-1795803534837",
+      "email": "bwubta24246@brainwareuniversity.ac.in",
+      "name": "Subhadip Pal",
+      "phone": "8389914302",
+      "address": "Barasat, District North 24 Parganas, West Bengal",
+      "role": "user",
+      "farmDetails": {
+        "farmName": "AgriSathi Demo Farm",
+        "landSize": "4.5",
+        "cropTypes": [
+          "Rice",
+          "Wheat",
+          "Potato",
+          "Vegetables"
+        ],
+        "soilType": "Loamy Alluvial (দোআঁশ মাটি / दोमट मिट्टी)",
+        "irrigationType": "Borewell + Drip Irrigation",
+        "location": {
+          "city": "Barasat",
+          "district": "North 24 Parganas",
+          "state": "West Bengal",
+          "address": "Barasat, District North 24 Parganas, West Bengal"
+        }
+      },
+      "password": "Subhadip@2020",
+      "createdAt": "2026-11-27T18:18:54.837Z"
+    },
+    {
+      "_id": "USER-1787944973629",
+      "email": "sourav2004@gmail.com",
+      "name": "Subhadip Pal",
+      "phone": "8389914302",
+      "address": "Barasat, District North 24 Parganas, West Bengal",
+      "role": "user",
+      "farmDetails": {
+        "farmName": "AgriSathi Demo Farm",
+        "landSize": "4.5",
+        "cropTypes": [
+          "Rice",
+          "Wheat",
+          "Potato",
+          "Vegetables"
+        ],
+        "soilType": "Loamy Alluvial (দোআঁশ মাটি / दोमট मिट्टी)",
+        "irrigationType": "Borewell + Drip Irrigation",
+        "location": {
+          "city": "Barasat",
+          "district": "North 24 Parganas",
+          "state": "West Bengal",
+          "address": "Barasat, District North 24 Parganas, West Bengal"
+        }
+      },
+      "password": "Sourav@1234#",
+      "createdAt": "2026-08-28T19:22:53.629Z"
+    },
+    {
+      "_id": "USER-1787428615641",
+      "email": "subhadippalx@gmail.com",
+      "name": "Subhadip Pal",
+      "phone": "8389914302",
+      "address": "Barasat, District North 24 Parganas, West Bengal",
+      "role": "user",
+      "farmDetails": {
+        "farmName": "AgriSathi Demo Farm",
+        "landSize": "4.5",
+        "cropTypes": [
+          "Rice",
+          "Wheat",
+          "Potato",
+          "Vegetables"
+        ],
+        "soilType": "Loamy Alluvial (দোআঁশ মাটি / दोमट मिट्टी)",
+        "irrigationType": "Borewell + Drip Irrigation",
+        "location": {
+          "city": "Barasat",
+          "district": "North 24 Parganas",
+          "state": "West Bengal",
+          "address": "Barasat, District North 24 Parganas, West Bengal"
+        }
+      },
+      "password": "Subhadip@2020",
+      "createdAt": "2026-08-22T19:56:55.641Z"
+    }
+  ],
   "soilAnalyses": [],
   "waterSources": [],
-  "waterAdvisories": [],
+  "waterAdvisories": [
+    {
+      "_id": "WA-1795759474972-sz2a4",
+      "createdAt": "2026-11-27T06:04:34.972Z",
+      "farmerId": "650000000000000000000001",
+      "inputs": {
+        "soilMoisture": 42,
+        "waterDrainage": "medium",
+        "irrigationMethod": "drip",
+        "rainfall": 0,
+        "landSizeAcres": 1.5,
+        "farmSizeAcres": 1.5,
+        "cropStage": "flowering",
+        "humidity": 65,
+        "soilTexture": "loam",
+        "cropType": "tomato",
+        "temperature": 30
+      },
+      "advisory": {
+        "irrigationDecision": "IRRIGATE_NOW",
+        "waterQuantity": "MEDIUM",
+        "waterDepthMm": 7.2,
+        "waterNeededLiters": 43708,
+        "landSizeAcres": 1.5,
+        "methodApplied": "Surface / Standard",
+        "sourceReference": "FAO-56 & ICAR Crop Water Guidelines (1 mm/acre = 4,047 L)",
+        "bestTime": "Morning",
+        "riskAlerts": [
+          "No major risks detected"
+        ],
+        "farmerMessage": "🌾 Please water your tomato field NOW. This is the flowering stage which needs good water. Use medium amount of water. ✅ Your crop is doing well!",
+        "technicalReason": "Decision: IRRIGATE_NOW. Base water need was 60%, adjusted to 60% after considering loam soil, 30°C temperature, and 0 rainfall. This ensures optimal water use for your crop.",
+        "charts": {
+          "soilMoistureChart": {
+            "labels": [
+              "Dry",
+              "Slightly Moist",
+              "Wet",
+              "Waterlogged"
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "waterRequirementChart": {
+            "labels": [
+              "Sowing",
+              "Vegetative",
+              "Flowering",
+              "Fruiting",
+              "Harvest"
+            ],
+            "values": [
+              60,
+              60,
+              60,
+              60,
+              60
+            ]
+          },
+          "weeklyIrrigationTrend": {
+            "labels": [
+              "Mon",
+              "Tue",
+              "Wed",
+              "Thu",
+              "Fri",
+              "Sat",
+              "Sun"
+            ],
+            "values": [
+              50,
+              55,
+              60,
+              65,
+              52,
+              48,
+              57
+            ]
+          }
+        },
+        "waterRequirementScore": 60,
+        "timestamp": "2026-11-27T06:04:34.972Z",
+        "decision": "IRRIGATE_NOW",
+        "title": "IRRIGATE_NOW",
+        "recommendation": "🌾 Please water your tomato field NOW. This is the flowering stage which needs good water. Use medium amount of water. ✅ Your crop is doing well!",
+        "nextWatering": "Morning",
+        "urgency": "MEDIUM"
+      }
+    }
+  ],
   "irrigationSchedules": [
     {
-      "_id": "IRR-1787279556054",
-      "createdAt": "2026-08-21T02:32:36.054Z",
+      "_id": "IRR-1787431672883",
+      "createdAt": "2026-08-22T20:47:52.883Z",
       "userId": "650000000000000000000001",
       "farmDetails": {
-        "farmSize": 1,
-        "cropType": "Rice",
-        "soilType": "Clay",
+        "farmSize": 3,
+        "cropType": "Wheat",
+        "soilType": "Loamy",
         "cropStage": "Seedling",
-        "season": "Summer"
+        "season": "Monsoon"
       },
       "environmentalConditions": {
-        "currentSoilMoisture": 25,
-        "targetSoilMoisture": 80,
-        "moistureDeficit": 55,
+        "currentSoilMoisture": 60,
+        "targetSoilMoisture": 65,
+        "moistureDeficit": 5,
         "temperature": 28,
-        "humidity": 66
+        "humidity": 70
       },
       "irrigationSchedule": {
-        "urgency": "Critical",
-        "recommendedAction": "Immediate heavy irrigation required to prevent severe drought stress.",
-        "waterQuantity": 4680,
+        "urgency": "Low",
+        "recommendedAction": "Soil moisture is optimal. Continue monitoring.",
+        "waterQuantity": 3696,
         "waterUnit": "liters",
-        "frequency": "Daily (Twice a day)",
-        "duration": 117,
+        "frequency": "Every 3-4 days",
+        "duration": 92,
         "durationUnit": "minutes",
         "bestIrrigationTimes": [
-          "6:00 AM - 8:00 AM",
-          "6:00 PM - 8:00 PM"
+          "7:00 AM - 9:00 AM",
+          "5:00 PM - 7:00 PM"
         ],
-        "weeklyWaterNeed": 65520,
-        "nextIrrigationDate": "2026-08-21T06:32:36.054Z"
+        "weeklyWaterNeed": 7392,
+        "nextIrrigationDate": "2026-08-24T20:47:52.883Z"
+      },
+      "ruleEngineCalculations": {
+        "baseWaterNeed": {
+          "low": 1500,
+          "medium": 2200,
+          "high": 3000
+        },
+        "stageFactor": 0.8,
+        "soilFactor": 1,
+        "seasonFactor": 0.7,
+        "adjustmentFactor": 0.5599999999999999,
+        "rawCalculatedNeed": 13
+      },
+      "isActive": true
+    },
+    {
+      "_id": "IRR-1787428853929",
+      "createdAt": "2026-08-22T20:00:53.929Z",
+      "userId": "USER-1787428615641",
+      "farmDetails": {
+        "farmSize": 4,
+        "cropType": "Rice",
+        "soilType": "Loamy",
+        "cropStage": "Seedling",
+        "season": "Monsoon"
+      },
+      "environmentalConditions": {
+        "currentSoilMoisture": 60,
+        "targetSoilMoisture": 80,
+        "moistureDeficit": 20,
+        "temperature": 28,
+        "humidity": 70
+      },
+      "irrigationSchedule": {
+        "urgency": "High",
+        "recommendedAction": "Apply irrigation within 24 hours to restore target soil moisture.",
+        "waterQuantity": 12600,
+        "waterUnit": "liters",
+        "frequency": "Every 2 days",
+        "duration": 315,
+        "durationUnit": "minutes",
+        "bestIrrigationTimes": [
+          "7:00 AM - 9:00 AM",
+          "5:00 PM - 7:00 PM"
+        ],
+        "weeklyWaterNeed": 50400,
+        "nextIrrigationDate": "2026-08-23T20:00:53.929Z"
       },
       "ruleEngineCalculations": {
         "baseWaterNeed": {
@@ -44,10 +269,10 @@
           "high": 6000
         },
         "stageFactor": 1,
-        "soilFactor": 0.8,
-        "seasonFactor": 1.3,
-        "adjustmentFactor": 1.04,
-        "rawCalculatedNeed": 88
+        "soilFactor": 1,
+        "seasonFactor": 0.7,
+        "adjustmentFactor": 0.7,
+        "rawCalculatedNeed": 35
       },
       "isActive": true
     },
@@ -99,8 +324,258 @@
       "isActive": true
     }
   ],
-  "diseaseDetections": [],
   "chatSessions": [
+    {
+      "sessionId": "CHAT-1787941824605-z2bifsr2f",
+      "user": "650000000000000000000001",
+      "messages": [
+        {
+          "role": "user",
+          "content": "আমার কি এখন আলু চাষ করা উচিত",
+          "metadata": {},
+          "timestamp": "2026-08-28T18:30:25.417Z"
+        },
+        {
+          "role": "assistant",
+          "content": "Barasat এলাকায় এই মুহূর্তে জ্যোতি আলুর নির্দিষ্ট নতুন বিক্রির লিস্টিং নিবন্ধিত নেই।",
+          "metadata": {
+            "model": "agrisathi-grounded-engine",
+            "executedTools": [
+              "getCurrentLocation",
+              "getMarketListings"
+            ]
+          },
+          "timestamp": "2026-08-28T18:30:25.432Z"
+        },
+        {
+          "role": "user",
+          "content": "বারাসাতে কি চাষ করলে ভালো হবে",
+          "metadata": {},
+          "timestamp": "2026-08-28T18:30:52.884Z"
+        },
+        {
+          "role": "assistant",
+          "content": "Barasat অঞ্চলে আপনার প্রশ্নের রিয়েল-টাইম কৃষি নির্দেশাবলী:\n\n১. আগামী ৩ দিনের আবহাওয়া: সর্বোচ্চ তাপমাত্রা 33°C।\n২. পরিচর্যা পরামর্শ: জমিতে সেচ ও সারের ভারসাম্য বজায় রাখুন এবং নিয়মিত ফসল পরীক্ষা করুন।",
+          "metadata": {
+            "model": "agrisathi-grounded-engine",
+            "executedTools": [
+              "getCurrentLocation",
+              "getWeatherForecast"
+            ]
+          },
+          "timestamp": "2026-08-28T18:30:52.890Z"
+        },
+        {
+          "role": "user",
+          "content": "বারাসাতের আবহাওয়া",
+          "metadata": {},
+          "timestamp": "2026-08-28T18:31:06.911Z"
+        },
+        {
+          "role": "assistant",
+          "content": "Barasat অঞ্চলের আবহাওয়ার রিয়েল-টাইম পূর্বাভাস:\n\n১. আগামীকালের তাপমাত্রা: সর্বোচ্চ 32°C এবং সর্বনিম্ন 26°C।\n২. বৃষ্টিপাতের সম্ভাবনা: 65% (বৃষ্টির পূর্বাভাস: বিকেলের দিকে হালকা বৃষ্টি)।\n৩. পরামর্শ: বৃষ্টির সম্ভাবনা থাকলে খোলা জমিতে কাটা ফসল রাখবেন না।",
+          "metadata": {
+            "model": "agrisathi-grounded-engine",
+            "executedTools": [
+              "getCurrentLocation",
+              "getWeatherForecast"
+            ]
+          },
+          "timestamp": "2026-08-28T18:31:06.917Z"
+        },
+        {
+          "role": "user",
+          "content": "জমিতে কি জল দিতে হবে",
+          "metadata": {},
+          "timestamp": "2026-08-28T18:31:14.352Z"
+        },
+        {
+          "role": "assistant",
+          "content": "Barasat অঞ্চলে ধানের জমিতে সেচ প্রদান সংক্রান্ত সিদ্ধান্ত নির্দেশিকা:\n\n১. মাটির বর্তমান আর্দ্রতা: 68% (OPTIMAL)\n২. বৃষ্টির পূর্বাভাস: আগামী ২ দিনে বৃষ্টিপাতের সম্ভাবনা 65%\n৩. সেচ সিদ্ধান্ত: মাটিতে পর্যাপ্ত আর্দ্রতা থাকায় এবং বৃষ্টির সম্ভাবনা থাকায় আজ সেচ না দেওয়া শ্রেয়।",
+          "metadata": {
+            "model": "agrisathi-grounded-engine",
+            "executedTools": [
+              "getCurrentLocation",
+              "getSoilMoisture",
+              "getWeatherForecast",
+              "getIrrigationStatus"
+            ]
+          },
+          "timestamp": "2026-08-28T18:31:14.359Z"
+        },
+        {
+          "role": "user",
+          "content": "আমি কি এখন আলু চাষ করতে পারি",
+          "metadata": {},
+          "timestamp": "2026-08-28T18:31:31.712Z"
+        },
+        {
+          "role": "assistant",
+          "content": "Barasat এলাকায় এই মুহূর্তে জ্যোতি আলুর নির্দিষ্ট নতুন বিক্রির লিস্টিং নিবন্ধিত নেই।",
+          "metadata": {
+            "model": "agrisathi-grounded-engine",
+            "executedTools": [
+              "getCurrentLocation",
+              "getMarketListings"
+            ]
+          },
+          "timestamp": "2026-08-28T18:31:31.719Z"
+        },
+        {
+          "role": "user",
+          "content": "ধান চাষের জন্য কি কি লাগবে",
+          "metadata": {},
+          "timestamp": "2026-08-28T18:31:40.252Z"
+        },
+        {
+          "role": "assistant",
+          "content": "Barasat অঞ্চলে আপনার প্রশ্নের রিয়েল-টাইম কৃষি নির্দেশাবলী:\n\n১. আগামী ৩ দিনের আবহাওয়া: সর্বোচ্চ তাপমাত্রা 33°C।\n২. পরিচর্যা পরামর্শ: জমিতে সেচ ও সারের ভারসাম্য বজায় রাখুন এবং নিয়মিত ফসল পরীক্ষা করুন।",
+          "metadata": {
+            "model": "agrisathi-grounded-engine",
+            "executedTools": [
+              "getCurrentLocation",
+              "getWeatherForecast"
+            ]
+          },
+          "timestamp": "2026-08-28T18:31:40.258Z"
+        },
+        {
+          "role": "user",
+          "content": "আলু চাষ করতে হলে কি করতে হবে",
+          "metadata": {},
+          "timestamp": "2026-08-28T18:31:50.574Z"
+        },
+        {
+          "role": "assistant",
+          "content": "Barasat এলাকায় এই মুহূর্তে জ্যোতি আলুর নির্দিষ্ট নতুন বিক্রির লিস্টিং নিবন্ধিত নেই।",
+          "metadata": {
+            "model": "agrisathi-grounded-engine",
+            "executedTools": [
+              "getCurrentLocation",
+              "getMarketListings"
+            ]
+          },
+          "timestamp": "2026-08-28T18:31:50.581Z"
+        },
+        {
+          "role": "user",
+          "content": "এখন আমার জমির অবস্থা কিরকম",
+          "metadata": {},
+          "timestamp": "2026-08-28T18:32:04.134Z"
+        },
+        {
+          "role": "assistant",
+          "content": "Barasat অঞ্চলে আপনার প্রশ্নের রিয়েল-টাইম কৃষি নির্দেশাবলী:\n\n১. আগামী ৩ দিনের আবহাওয়া: সর্বোচ্চ তাপমাত্রা 33°C।\n২. পরিচর্যা পরামর্শ: জমিতে সেচ ও সারের ভারসাম্য বজায় রাখুন এবং নিয়মিত ফসল পরীক্ষা করুন।",
+          "metadata": {
+            "model": "agrisathi-grounded-engine",
+            "executedTools": [
+              "getCurrentLocation",
+              "getWeatherForecast"
+            ]
+          },
+          "timestamp": "2026-08-28T18:32:04.141Z"
+        }
+      ],
+      "createdAt": "2026-08-28T18:30:25.416Z",
+      "updatedAt": "2026-08-28T18:32:04.141Z"
+    },
+    {
+      "sessionId": "CHAT-1787429468263-z3acx50c9",
+      "user": "USER-1787428615641",
+      "messages": [
+        {
+          "role": "user",
+          "content": "বারাসাতের আবহাওয়া",
+          "metadata": {},
+          "timestamp": "2026-08-22T20:11:08.697Z"
+        },
+        {
+          "role": "assistant",
+          "content": "Barasat অঞ্চলের আবহাওয়ার রিয়েল-টাইম পূর্বাভাস:\n\n১. আগামীকালের তাপমাত্রা: সর্বোচ্চ 32°C এবং সর্বনিম্ন 27°C।\n২. বৃষ্টিপাতের সম্ভাবনা: 65% (বৃষ্টির পূর্বাভাস: বিকেলের দিকে হালকা বৃষ্টি)।\n৩. পরামর্শ: বৃষ্টির সম্ভাবনা থাকলে খোলা জমিতে কাটা ফসল রাখবেন না।",
+          "metadata": {
+            "model": "agrisathi-grounded-engine",
+            "executedTools": [
+              "getCurrentLocation",
+              "getWeatherForecast"
+            ]
+          },
+          "timestamp": "2026-08-22T20:11:08.701Z"
+        }
+      ],
+      "createdAt": "2026-08-22T20:11:08.697Z",
+      "updatedAt": "2026-08-22T20:11:08.701Z"
+    },
+    {
+      "sessionId": "CHAT-1787429441436-mxttwvv3a",
+      "user": "USER-1787428615641",
+      "messages": [
+        {
+          "role": "user",
+          "content": "বারাসাতের আবহাওয়া",
+          "metadata": {},
+          "timestamp": "2026-08-22T20:10:41.774Z"
+        },
+        {
+          "role": "assistant",
+          "content": "Barasat অঞ্চলের আবহাওয়ার রিয়েল-টাইম পূর্বাভাস:\n\n১. আগামীকালের তাপমাত্রা: সর্বোচ্চ 32°C এবং সর্বনিম্ন 27°C।\n২. বৃষ্টিপাতের সম্ভাবনা: 65% (বৃষ্টির পূর্বাভাস: বিকেলের দিকে হালকা বৃষ্টি)।\n৩. পরামর্শ: বৃষ্টির সম্ভাবনা থাকলে খোলা জমিতে কাটা ফসল রাখবেন না।",
+          "metadata": {
+            "model": "agrisathi-grounded-engine",
+            "executedTools": [
+              "getCurrentLocation",
+              "getWeatherForecast"
+            ]
+          },
+          "timestamp": "2026-08-22T20:10:41.778Z"
+        }
+      ],
+      "createdAt": "2026-08-22T20:10:41.774Z",
+      "updatedAt": "2026-08-22T20:10:41.778Z"
+    },
+    {
+      "sessionId": "CHAT-1787429387772-ykvkgdgj0",
+      "user": "USER-1787428615641",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Weather in Barasat",
+          "metadata": {},
+          "timestamp": "2026-08-22T20:09:50.208Z"
+        },
+        {
+          "role": "assistant",
+          "content": "Agricultural Advice for Barasat:\n\n1. Weather: Max temp 33°C.\n2. Field Action: Maintain optimal field drainage and inspect crops daily.",
+          "metadata": {
+            "model": "agrisathi-grounded-engine",
+            "executedTools": [
+              "getCurrentLocation",
+              "getWeatherForecast"
+            ]
+          },
+          "timestamp": "2026-08-22T20:09:50.213Z"
+        },
+        {
+          "role": "user",
+          "content": "Government schemes",
+          "metadata": {},
+          "timestamp": "2026-08-22T20:09:57.976Z"
+        },
+        {
+          "role": "assistant",
+          "content": "Government Subsidies & Schemes applicable to your farm (4.5 acres):\n\n- PM-Kisan Samman Nidhi (পিএম কিসান সম্মান নিধি / पीएम-किसान सम्मान निधि): ₹6,000 per year transferred directly to bank account in 3 installments (Official Portal: https://pmkisan.gov.in)\n- Krishak Bandhu Scheme (কৃষক বন্ধু প্রকল্প): Financial grant up to ₹10,000 per acre per year for West Bengal farmers (Official Portal: https://krishakbandhu.wb.gov.in)\n- Pradhan Mantri Fasal Bima Yojana (PMFBY / फसल बीमा): Comprehensive crop insurance protection against flood, drought & storm (Official Portal: https://pmfby.gov.in)\n- Kisan Credit Card Scheme (KCC / किसान क्रेडिट कार्ड): Subsidized short-term credit loan up to ₹3,00,000 at 4% interest rate (Official Portal: https://pmkisan.gov.in)\n\n*Note: Final eligibility is subject to verification by local agricultural authorities.",
+          "metadata": {
+            "model": "agrisathi-grounded-engine",
+            "executedTools": [
+              "getFarmerProfile",
+              "getGovernmentSchemes",
+              "checkSchemeEligibility"
+            ]
+          },
+          "timestamp": "2026-08-22T20:09:57.981Z"
+        }
+      ],
+      "createdAt": "2026-08-22T20:09:50.208Z",
+      "updatedAt": "2026-08-22T20:09:57.981Z"
+    },
     {
       "sessionId": "SESSION-TEST-IMG",
       "user": "user123",

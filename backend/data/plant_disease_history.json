@@ -1,0 +1,191 @@
+[
+  {
+    "request_id": "bee41193-58b7-44cc-b633-dbc4cf88e56b",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "DISEASE_DIAGNOSED",
+    "crop_slug": "tomato",
+    "disease_slug": "tomato__leaf_mold",
+    "confidence": 0.6835,
+    "created_at": "2026-11-27T04:59:26.240Z"
+  },
+  {
+    "request_id": "3e19cb66-a88f-4d1a-971a-0267ef8c9d19",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "UNSUPPORTED_CROP",
+    "crop_slug": null,
+    "disease_slug": null,
+    "confidence": null,
+    "created_at": "2026-11-27T04:57:20.490Z"
+  },
+  {
+    "request_id": "c870bce9-7324-4051-87e9-9caef33cc4a3",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "HEALTHY_PLANT",
+    "crop_slug": "tomato",
+    "disease_slug": "tomato__healthy",
+    "confidence": 0.9902,
+    "created_at": "2026-11-27T04:57:18.002Z"
+  },
+  {
+    "request_id": "0280dd1d-df80-4cf0-941a-4aa449d8b9c4",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "DISEASE_DIAGNOSED",
+    "crop_slug": "maize",
+    "disease_slug": "maize__northern_leaf_blight",
+    "confidence": 0.5277,
+    "created_at": "2026-11-27T04:49:56.307Z"
+  },
+  {
+    "request_id": "4b61895a-f838-41f2-96e1-eafefe3dec0c",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "DISEASE_DIAGNOSED",
+    "crop_slug": "maize",
+    "disease_slug": "maize__northern_leaf_blight",
+    "confidence": 0.5277,
+    "created_at": "2026-11-27T04:49:54.496Z"
+  },
+  {
+    "request_id": "9dc0e9ad-8b24-4a8f-aa16-ef6741fbd2d2",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "DISEASE_DIAGNOSED",
+    "crop_slug": "maize",
+    "disease_slug": "maize__northern_leaf_blight",
+    "confidence": 0.5277,
+    "created_at": "2026-11-27T04:49:31.759Z"
+  },
+  {
+    "request_id": "83740e1b-dc55-477a-bba2-acba119f8032",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "DISEASE_DIAGNOSED",
+    "crop_slug": "rice",
+    "disease_slug": "rice__tungro",
+    "confidence": 0.93,
+    "created_at": "2026-11-27T04:48:41.342Z"
+  },
+  {
+    "request_id": "2c22802c-665a-4f36-9a03-d56da1060f0f",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "DISEASE_DIAGNOSED",
+    "crop_slug": "tomato",
+    "disease_slug": "tomato__early_blight",
+    "confidence": 0.6132,
+    "created_at": "2026-11-27T04:42:27.882Z"
+  },
+  {
+    "request_id": "bf932285-0607-4d10-bee5-1c1ee19e1fa2",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "HEALTHY_PLANT",
+    "crop_slug": "tomato",
+    "disease_slug": "tomato__healthy",
+    "confidence": 0.9902,
+    "created_at": "2026-11-27T04:42:27.587Z"
+  },
+  {
+    "request_id": "cb526f90-9b5f-4925-bbbc-ef1dc8ec43ca",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "HEALTHY_PLANT",
+    "crop_slug": "tomato",
+    "disease_slug": "tomato__healthy",
+    "confidence": 0.9902,
+    "created_at": "2026-11-27T04:42:27.291Z"
+  },
+  {
+    "request_id": "0469e175-c00a-4281-9bd2-62a8b641d870",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "HEALTHY_PLANT",
+    "crop_slug": "tomato",
+    "disease_slug": "tomato__healthy",
+    "confidence": 0.9902,
+    "created_at": "2026-11-27T04:42:26.954Z"
+  },
+  {
+    "request_id": "cf3d8f56-5020-4b59-832f-dc5b1ea413be",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "DISEASE_DIAGNOSED",
+    "crop_slug": "rice",
+    "disease_slug": "rice__tungro",
+    "confidence": 0.9522,
+    "created_at": "2026-11-26T06:47:23.964Z"
+  },
+  {
+    "request_id": "17458659-5736-4ee9-a72b-70656a9a25c6",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "DISEASE_DIAGNOSED",
+    "crop_slug": "rice",
+    "disease_slug": "rice__bacterial_leaf_blight",
+    "confidence": 0.5983,
+    "created_at": "2026-11-26T06:47:06.851Z"
+  },
+  {
+    "request_id": "6a4aef1d-63a4-4c3a-acad-4fa6766a0881",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "DISEASE_DIAGNOSED",
+    "crop_slug": "rice",
+    "disease_slug": "rice__bacterial_leaf_blight",
+    "confidence": 0.5983,
+    "created_at": "2026-11-26T06:46:42.161Z"
+  },
+  {
+    "request_id": "12145a08-7dde-475e-b240-48878323a0b5",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "DISEASE_DIAGNOSED",
+    "crop_slug": "potato",
+    "disease_slug": "potato__late_blight",
+    "confidence": 0.9545,
+    "created_at": "2026-11-26T06:45:35.800Z"
+  },
+  {
+    "request_id": "8c7f1280-c454-482a-a6e2-d6968132e4f7",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "DISEASE_DIAGNOSED",
+    "crop_slug": "rice",
+    "disease_slug": "rice__blast",
+    "confidence": 0.9998,
+    "created_at": "2026-11-26T06:45:03.907Z"
+  },
+  {
+    "request_id": "1e918c7a-c3e0-4bf8-8d72-60fdf787bbe3",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "DISEASE_DIAGNOSED",
+    "crop_slug": "rice",
+    "disease_slug": "rice__blast",
+    "confidence": 0.9998,
+    "created_at": "2026-11-26T06:44:12.572Z"
+  },
+  {
+    "request_id": "512cfbd1-6335-438a-bc76-4d4c0ccd2042",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "DISEASE_DIAGNOSED",
+    "crop_slug": "rice",
+    "disease_slug": "rice__tungro",
+    "confidence": 0.9522,
+    "created_at": "2026-11-26T06:43:53.867Z"
+  },
+  {
+    "request_id": "6226716e-5b62-4aaf-a9a9-a363d457c837",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "NON_PLANT_IMAGE",
+    "crop_slug": null,
+    "disease_slug": null,
+    "confidence": null,
+    "created_at": "2026-11-26T06:43:44.202Z"
+  },
+  {
+    "request_id": "b4e4efd5-9dca-4870-875d-280e0e12f32c",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "NON_PLANT_IMAGE",
+    "crop_slug": null,
+    "disease_slug": null,
+    "confidence": null,
+    "created_at": "2026-11-26T06:43:37.955Z"
+  },
+  {
+    "request_id": "8137dbd6-25e3-4225-9d7b-6698738a29cf",
+    "user_id": "650000000000000000000001",
+    "pipeline_outcome": "DISEASE_DIAGNOSED",
+    "crop_slug": "rice",
+    "disease_slug": "rice__tungro",
+    "confidence": 0.9758,
+    "created_at": "2026-11-26T06:42:55.272Z"
+  }
+]

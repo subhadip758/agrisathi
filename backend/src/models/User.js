@@ -15,8 +15,8 @@ const userSchema = new mongoose.Schema({
     lowercase: true,
     trim: true,
     match: [
-      /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/,
-      'Please provide a valid email'
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+      'Please provide a valid email address'
     ]
   },
   password: {
@@ -36,6 +36,14 @@ const userSchema = new mongoose.Schema({
     default: 'farmer',
     required: true
   },
+  address: {
+    type: String,
+    trim: true
+  },
+  profileCompleted: {
+    type: Boolean,
+    default: false
+  },
   profileImage: {
     type: String,
     default: null
@@ -48,6 +56,7 @@ const userSchema = new mongoose.Schema({
     location: {
       address: String,
       city: String,
+      district: String,
       state: String,
       country: String,
       zipCode: String,
@@ -56,11 +65,22 @@ const userSchema = new mongoose.Schema({
         longitude: Number
       }
     },
+    landSize: {
+      type: String,
+      trim: true
+    },
+    displayLandSize: {
+      type: String,
+      trim: true
+    },
+    landUnit: {
+      type: String,
+      default: 'acres'
+    },
     farmSize: {
       value: Number,
       unit: {
         type: String,
-        enum: ['acres', 'hectares', 'sqft', 'sqm'],
         default: 'acres'
       }
     },
@@ -69,9 +89,17 @@ const userSchema = new mongoose.Schema({
       enum: ['residential', 'commercial', 'community', 'rooftop', 'vertical'],
       default: 'residential'
     },
+    cropTypes: {
+      type: [String],
+      default: []
+    },
     soilType: {
       type: String,
-      enum: ['clay', 'sandy', 'loamy', 'peaty', 'chalky', 'silty']
+      trim: true
+    },
+    irrigationType: {
+      type: String,
+      trim: true
     }
   },
   preferences: {
@@ -98,10 +126,6 @@ const userSchema = new mongoose.Schema({
         default: true
       },
       irrigation: {
-        type: Boolean,
-        default: true
-      },
-      disease: {
         type: Boolean,
         default: true
       },

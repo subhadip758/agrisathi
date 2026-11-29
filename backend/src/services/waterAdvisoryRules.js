@@ -51,10 +51,30 @@ const generateWaterAdvisory = (inputs) => {
     
     // Step 11: Generate chart data
     const charts = generateChartData(cropType, cropStage, soilMoisture, soilTexture, finalRequirement);
-  
+
+    // FAO-56 / ICAR crop evapotranspiration depth (mm/day): 1 mm over 1 acre = 4,047 liters
+    const faoBaseMm = { rice: 7.0, wheat: 4.5, maize: 4.8, tomato: 4.5, potato: 4.0, cotton: 5.0 };
+    const baseMm = faoBaseMm[String(cropType || 'wheat').toLowerCase()] || 4.5;
+    const areaAcres = Math.max(0.1, Number(inputs.landSizeAcres) || 1);
+    const isDrip = String(inputs.irrigationType || '').toLowerCase().includes('drip');
+    const effFactor = isDrip ? 0.55 : 1.0; // Drip wets root zone directly (~45% water saving vs surface flood)
+
+    let waterDepthMm = 0;
+    if (decision === 'IRRIGATE_NOW') {
+      waterDepthMm = Number((baseMm * (finalRequirement / 75) * 2.0 * effFactor).toFixed(1)); // 2-day cycle
+    } else if (decision === 'DELAY_IRRIGATION') {
+      waterDepthMm = Number((baseMm * 0.5 * effFactor).toFixed(1));
+    }
+    const waterNeededLiters = Math.round(waterDepthMm * 4047 * areaAcres);
+
     return {
       irrigationDecision: decision,
       waterQuantity,
+      waterDepthMm,
+      waterNeededLiters,
+      landSizeAcres: areaAcres,
+      methodApplied: isDrip ? 'Drip (Localized Root-Zone)' : 'Surface / Standard',
+      sourceReference: 'FAO-56 & ICAR Crop Water Guidelines (1 mm/acre = 4,047 L)',
       bestTime,
       riskAlerts,
       farmerMessage,

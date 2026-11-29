@@ -1,9 +1,21 @@
 import api from './api';
 
 export const authService = {
-  // Register new user
+  // Register new user (sends OTP to email)
   register: async (userData) => {
     const response = await api.post('/auth/register', userData);
+    return response.data;
+  },
+
+  // Verify registration OTP
+  verifyRegistrationOtp: async (email, otp) => {
+    const response = await api.post('/auth/verify-registration-otp', { email, otp });
+    return response.data;
+  },
+
+  // Resend registration OTP
+  resendOtp: async (email) => {
+    const response = await api.post('/auth/resend-otp', { email });
     return response.data;
   },
 
@@ -49,6 +61,12 @@ export const authService = {
   // Forgot password
   forgotPassword: async (email) => {
     const response = await api.post('/auth/forgotpassword', { email });
+    return response.data;
+  },
+
+  // Reset password with OTP
+  resetPasswordWithOtp: async (email, otp, newPassword) => {
+    const response = await api.post('/auth/reset-password-otp', { email, otp, newPassword });
     return response.data;
   },
 

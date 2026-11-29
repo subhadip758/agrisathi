@@ -98,28 +98,6 @@ const toolDeclarations = [
     }
   },
   {
-    name: "detectCropDisease",
-    description: "Diagnose crop disease symptoms from descriptions and recommend treatment. Use when user describes plant spots, yellowing, rotting, or pest damage.",
-    parameters: {
-      type: "OBJECT",
-      properties: {
-        cropType: { type: "STRING", description: "Crop name" },
-        symptoms: { type: "STRING", description: "Description of plant symptoms" }
-      }
-    }
-  },
-  {
-    name: "getDiseaseAlerts",
-    description: "Retrieve active crop disease outbreak alerts for a district. Use when user asks about disease risks, pest alerts, or disease outbreaks in their area.",
-    parameters: {
-      type: "OBJECT",
-      properties: {
-        district: { type: "STRING", description: "District name" },
-        cropType: { type: "STRING", description: "Optional crop filter" }
-      }
-    }
-  },
-  {
     name: "getMarketListings",
     description: "Retrieve marketplace produce listings for buying/selling crops in a district. Use when user asks about crop prices, market sales, or produce listings.",
     parameters: {
@@ -157,6 +135,27 @@ const toolDeclarations = [
     description: "Retrieve verified agricultural government schemes and subsidies (PM-Kisan, Krishak Bandhu, PMFBY, KCC). Use when user asks about government schemes, subsidies, grants, or financial aid.",
     parameters: {
       type: "OBJECT",
+      properties: {
+        category: { type: "STRING", description: "Optional scheme category or state filter" },
+        cropType: { type: "STRING", description: "Optional crop name" }
+      }
+    }
+  },
+  {
+    name: "getLiveAgriNews",
+    description: "Fetch real-time live Indian agriculture news headlines and updates. Use whenever the user asks for latest agriculture news, headlines, MSP updates, or policy news.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        lang: { type: "STRING", description: "Language code: en, hi, or bn" }
+      }
+    }
+  },
+  {
+    name: "getPlantDiseaseHistory",
+    description: "Retrieve the farmer's recent Plant Doctor / PlantGuard AI disease scan history (crop scanned, health status, disease diagnosed, confidence). Use when user asks about their scanned plant or recent disease check.",
+    parameters: {
+      type: "OBJECT",
       properties: {}
     }
   },
@@ -181,7 +180,7 @@ const toolDeclarations = [
   },
   {
     name: "getNotifications",
-    description: "Retrieve system notifications and urgent weather/disease alerts for farmer account.",
+    description: "Retrieve system notifications and urgent weather/farm alerts for farmer account.",
     parameters: {
       type: "OBJECT",
       properties: {}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import ReactDOM from 'react-dom';
 import ChatWindow from './ChatWindow'; // adjust path as needed
 
 const FloatingChatButton = () => {
@@ -30,7 +31,7 @@ const FloatingChatButton = () => {
     return () => document.removeEventListener('keydown', handleKey);
   }, []);
 
-  return (
+  const chatOverlay = (
     <>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap');
@@ -39,7 +40,7 @@ const FloatingChatButton = () => {
           position: fixed;
           bottom: 80px;
           right: 28px;
-          z-index: 9999;
+          z-index: 99999;
           font-family: 'DM Sans', sans-serif;
           display: flex;
           flex-direction: column;
@@ -56,6 +57,7 @@ const FloatingChatButton = () => {
           bottom: 155px; /* sits above the FAB */
           right: 28px;
           width: 370px;
+          z-index: 99999;
           transform-origin: bottom right;
           transition: transform 0.28s cubic-bezier(0.34, 1.2, 0.64, 1),
                       opacity  0.22s ease;
@@ -71,6 +73,18 @@ const FloatingChatButton = () => {
           transform: scale(0.88) translateY(20px);
           opacity: 0;
           pointer-events: none;
+        }
+        @media (max-width: 480px) {
+          .chat-panel {
+            left: 8px;
+            right: 8px;
+            width: auto;
+            bottom: 84px;
+          }
+          .floating-chat-wrapper {
+            right: 12px;
+            bottom: 16px;
+          }
         }
 
         /* ── FAB button ── */
@@ -208,6 +222,10 @@ const FloatingChatButton = () => {
       </div>
     </>
   );
+
+  return typeof document !== 'undefined'
+    ? ReactDOM.createPortal(chatOverlay, document.body)
+    : chatOverlay;
 };
 
 export default FloatingChatButton;

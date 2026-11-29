@@ -1,6 +1,6 @@
 # 🌾 Urban Farming Platform - Complete Documentation
 
-A comprehensive AI-powered platform for urban farmers featuring crop recommendations, soil analysis, disease detection, irrigation planning, and market insights.
+A comprehensive AI-powered platform for urban farmers featuring crop recommendations, soil analysis, irrigation planning, and market insights.
 
 ## 📋 Table of Contents
 
@@ -21,11 +21,11 @@ A comprehensive AI-powered platform for urban farmers featuring crop recommendat
 
 ## 🎯 Overview
 
-The Urban Farming Platform is a full-stack web application that leverages AI/ML to help urban farmers optimize their farming practices. It provides intelligent recommendations for crop selection, soil management, disease detection, irrigation scheduling, and market analysis.
+The Urban Farming Platform is a full-stack web application that leverages AI/ML to help urban farmers optimize their farming practices. It provides intelligent recommendations for crop selection, soil management, irrigation scheduling, and market analysis.
 
 ### Key Highlights
 
-- **AI-Powered Insights**: ML models for crop recommendations and disease detection
+- **AI-Powered Insights**: ML models for crop recommendations and yield forecasting
 - **Real-time Weather Integration**: Location-based weather advisories
 - **Smart Irrigation**: Automated irrigation scheduling with weather adjustments
 - **Market Intelligence**: Real-time crop price tracking and forecasting
@@ -51,12 +51,6 @@ The Urban Farming Platform is a full-stack web application that leverages AI/ML 
 - **Water Analytics**: Track usage, efficiency, and savings opportunities
 - **Multi-source Support**: Municipal, well, rainwater, river sources
 - **Crop-wise Tracking**: Water consumption per crop type
-
-### 🐛 Disease & Pest Control
-- **Disease Detection**: Image-based disease identification (87%+ accuracy)
-- **Treatment Recommendations**: Chemical, organic, and cultural practices
-- **Expert Review System**: Escalation to agricultural experts
-- **Follow-up Tracking**: Monitor treatment progress
 
 ### 🌤️ Weather & Market
 - **Weather Advisory**: Real-time weather data and farming advisories
@@ -139,7 +133,6 @@ urban-farming-platform/
 ├── ml-services/               # Python ML microservices
 │   ├── models/                # Trained ML models
 │   │   ├── crop_recommendation/
-│   │   ├── disease_detection/
 │   │   ├── soil_prediction/
 │   │   ├── yield_prediction/
 │   │   └── irrigation_optimizer/
@@ -441,15 +434,6 @@ GET    /api/v1/soil/:id          - Get single analysis
 PUT    /api/v1/soil/:id/verify   - Verify analysis (Admin)
 ```
 
-### Disease Endpoints
-
-```
-POST   /api/v1/diseases/detect   - Detect disease from image
-GET    /api/v1/diseases/history  - Get detection history
-POST   /api/v1/diseases/:id/followup - Add follow-up
-POST   /api/v1/diseases/:id/request-review - Request expert review
-```
-
 ### Weather Endpoints
 
 ```
@@ -613,7 +597,6 @@ This project is licensed under the MIT License.
 
 - **API Response Time**: < 200ms (average)
 - **ML Prediction Time**: < 2s (crop recommendation)
-- **Image Processing**: < 5s (disease detection)
 - **Concurrent Users**: Supports 1000+ simultaneous users
 - **Database Queries**: Optimized with indexes (< 50ms)
 

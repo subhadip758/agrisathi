@@ -28,7 +28,6 @@ const authRoutes = require('./routes/authRoutes.js');
 const soilObservationRoutes = require('./routes/soilObservationRoutes.js');
 const weatherRoutes = require('./routes/weatherRoutes.js');
 const irrigationRoutes = require('./routes/irrigationRoutes.js'); 
-const diseaseRoutes = require('./routes/diseaseRoutes');
 const waterRoutes = require('./routes/waterRoutes.js');
 const yieldRoutes = require('./routes/yieldRoutes.js');
 const chatbotRoutes = require('./routes/chatbotRoutes.js');
@@ -42,13 +41,17 @@ const app = express();
 connectDB();
 
 // Security Middleware
-app.use(helmet());
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  contentSecurityPolicy: false,
+}));
 
 // CORS Configuration
 const corsOptions = {
-  origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+  origin: true,
   credentials: true,
-  optionsSuccessStatus: 200
+  optionsSuccessStatus: 200,
+  allowedHeaders: ['Content-Type', 'Authorization', 'Bypass-Tunnel-Reminder', 'localtunnel-bypass-https', 'ngrok-skip-browser-warning']
 };
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
@@ -98,13 +101,15 @@ app.get('/health', (req, res) => {
 });
 
 const marketRoutes = require('./routes/marketRoutes');
-const diseaseAlertRoutes = require('./routes/diseaseAlertRoutes');
 const schemeRoutes = require('./routes/schemeRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const ttsRoutes = require('./routes/ttsRoutes');
 
 const communityRoutes = require('./routes/communityRoutes');
 const messagingRoutes = require('./routes/messagingRoutes');
+const plantDiseaseRoutes = require('./routes/plantDiseaseRoutes');
+const newsRoutes = require('./routes/newsRoutes');
+const feedbackRoutes = require('./routes/feedbackRoutes');
 
 // API Routes
 const API_VERSION = process.env.API_VERSION || 'v1';
@@ -113,19 +118,20 @@ app.use(`/api/${API_VERSION}/auth`, authRoutes);
 app.use(`/api/${API_VERSION}/soil`, soilObservationRoutes);
 app.use(`/api/${API_VERSION}/weather`, weatherRoutes);
 app.use(`/api/${API_VERSION}/irrigation`, irrigationRoutes); 
-app.use(`/api/${API_VERSION}/disease`, diseaseRoutes);
 app.use(`/api/${API_VERSION}/water`, waterRoutes);
 app.use(`/api/${API_VERSION}/yield`, yieldRoutes);
 app.use(`/api/${API_VERSION}/chatbot`, chatbotRoutes);
 app.use(`/api/${API_VERSION}/analytics`, analyticsRoutes);
 app.use(`/api/${API_VERSION}/water-sources`, waterSourceRoutes);
 app.use(`/api/${API_VERSION}/market`, marketRoutes);
-app.use(`/api/${API_VERSION}/disease-alerts`, diseaseAlertRoutes);
 app.use(`/api/${API_VERSION}/schemes`, schemeRoutes);
 app.use(`/api/${API_VERSION}/admin`, adminRoutes);
 app.use(`/api/${API_VERSION}/tts`, ttsRoutes);
 app.use(`/api/${API_VERSION}/community`, communityRoutes);
 app.use(`/api/${API_VERSION}/messages`, messagingRoutes);
+app.use(`/api/${API_VERSION}/plant-disease`, plantDiseaseRoutes);
+app.use(`/api/${API_VERSION}/news`, newsRoutes);
+app.use(`/api/${API_VERSION}/feedback`, feedbackRoutes);
 
 // Root Route
 app.get('/', (req, res) => {
@@ -176,7 +182,6 @@ app.get('/api/docs', (req, res) => {
       crops: `GET/POST /api/${API_VERSION}/crops`,
       soil: `GET/POST /api/${API_VERSION}/soil`,
       weather: `GET /api/${API_VERSION}/weather`,
-      diseases: `GET/POST /api/${API_VERSION}/diseases`,
       fertilizer: `GET/POST /api/${API_VERSION}/fertilizer`,
       water: `GET/POST /api/${API_VERSION}/water`,
       yield: `GET/POST /api/${API_VERSION}/yield`,

@@ -7,15 +7,33 @@ const chatbotService = {
   },
 
   // Send message with an image attachment (multipart/form-data)
-  sendMessageWithImage: async (message, imageFile, sessionId = null, context = {}) => {
+  sendMessageWithImage: async (message, imageFile, sessionId = null, context = {}, cropHint = '') => {
     const formData = new FormData();
     formData.append('message', message || '');
     formData.append('image', imageFile);
     if (sessionId) formData.append('sessionId', sessionId);
+    if (cropHint) formData.append('cropHint', cropHint);
     if (context) formData.append('context', JSON.stringify(context));
 
     const response = await api.post('/chatbot/message-with-image', formData, {
       headers: { 'Content-Type': undefined },
+    });
+    return response.data;
+  },
+
+  submitFeedback: async (sessionId, payload) => {
+    const response = await api.post(`/chatbot/session/${encodeURIComponent(sessionId)}/feedback`, payload);
+    return response.data;
+  },
+
+  transcribeAudio: async (audioBlob, lang = 'en-IN') => {
+    const formData = new FormData();
+    const ext = (audioBlob.type || '').includes('mp4') ? 'm4a' : (audioBlob.type || '').includes('ogg') ? 'ogg' : 'webm';
+    formData.append('audio', audioBlob, `voice.${ext}`);
+    formData.append('lang', lang);
+
+    const response = await api.post('/chatbot/transcribe', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
     });
     return response.data;
   },

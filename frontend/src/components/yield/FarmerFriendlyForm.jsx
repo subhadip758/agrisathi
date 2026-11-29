@@ -53,8 +53,10 @@ const FarmerFriendlyFormSteps = ({ onPredictionReceived }) => {
 
       setFormData(prev => ({
         ...prev,
-        soilType: soil.soilType || prev.soilType || 'loam',
-        location: weather.city || prev.location || 'Durgapur'
+        crop: prev.crop || weather.profileCrop || '',
+        farmSize: weather.landSize ? String(weather.landSize) : prev.farmSize,
+        soilType: soil.soilType || weather.profileSoilType || prev.soilType || 'loam',
+        location: weather.city || weather.district || prev.location || 'Barasat'
       }));
     } catch (e) {
       console.warn('Farmer form auto load error:', e);

@@ -1,0 +1,14 @@
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.cache
+/data
+/uploads
+.git
+*.log
+models/plantguard/disease_id/convnext_tiny.pt
+models/plantguard/disease_id/resnet34.pt
+models/plantguard/disease_id/mobilenetv3_large_100.pt
+models/plantguard/health/mobilenetv3_large_100.pt

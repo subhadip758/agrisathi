@@ -1,40 +1,28 @@
-FROM python:3.9-slim
+FROM python:3.11-slim-bookworm
 
-# Set working directory
 WORKDIR /app
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    libgl1-mesa-glx \
+# Install minimal system dependencies for OpenCV/Pillow
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 \
     libglib2.0-0 \
-    libsm6 \
-    libxext6 \
-    libxrender-dev \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements first for better caching
-COPY requirements.txt .
+# Install CPU-only PyTorch & TorchVision first (avoids 2.5GB CUDA download)
+RUN pip install --no-cache-dir \
+    torch torchvision --index-url https://download.pytorch.org/whl/cpu
 
-# Install Python dependencies
+# Copy requirements and install Python dependencies
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application code
+# Copy application code & trained models (data/ and .venv/ excluded by .dockerignore)
 COPY . .
 
-# Create directories for models
-RUN mkdir -p /app/models/crop_recommendation \
-    /app/models/soil_prediction \
-    /app/models/disease_detection \
-    /app/models/yield_prediction \
-    /app/models/irrigation_optimizer
+RUN mkdir -p /app/data /app/uploads
 
-# Expose port
 EXPOSE 8000
-
-# Set environment variables
-ENV FLASK_APP=api/app.py
 ENV PYTHONUNBUFFERED=1
 
-# Run the application
-CMD ["python", "api/app.py"]
+CMD sh -c "uvicorn api.app:app --host 0.0.0.0 --port ${PORT:-8000}"

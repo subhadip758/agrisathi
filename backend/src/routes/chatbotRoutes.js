@@ -5,7 +5,9 @@ const router = express.Router();
 const {
   sendMessage,
   sendMessageWithImage,
-  uploadMiddleware, 
+  uploadMiddleware,
+  audioUploadMiddleware,
+  transcribeVoice,
   createSession,
   getChatHistory,
   getChatSession,
@@ -62,6 +64,7 @@ router.post('/session/:sessionId/escalate', escalateToExpert);
 router.post('/session/:sessionId/resolve', resolveEscalation);
 
 router.post('/message-with-image', protect, uploadMiddleware, sendMessageWithImage);
+router.post('/transcribe', protect, chatbotLimiter, audioUploadMiddleware, transcribeVoice);
 
 router.get('/escalated', getEscalatedChats);
 router.delete('/session/:sessionId', deleteChatSession);

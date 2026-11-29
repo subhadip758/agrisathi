@@ -1,7 +1,6 @@
 const fs = require('fs');
 const path = require('path');
 
-const DISEASE_STORE_FILE = path.join(__dirname, '../data/diseaseStore.json');
 const COMMUNITY_STORE_FILE = path.join(__dirname, '../data/communityStore.json');
 const REACTIONS_STORE_FILE = path.join(__dirname, '../data/reactionsStore.json');
 
@@ -33,7 +32,6 @@ class InMemoryStore {
     this.soilAnalyses = [];
     this.waterSources = [];
     this.irrigationSchedules = [];
-    this.diseaseDetections = loadJsonFile(DISEASE_STORE_FILE);
     this.communityPosts = loadJsonFile(COMMUNITY_STORE_FILE);
     this.postReactions = loadJsonFile(REACTIONS_STORE_FILE); // Key: `${userId}_${postId}`, Value: 'like' | 'dislike'
     this.chatSessions = new Map();
@@ -107,28 +105,6 @@ class InMemoryStore {
   getLatestIrrigation(userId) {
     const list = this.getIrrigationSchedules(userId);
     return list.length > 0 ? list[0] : null;
-  }
-
-  // ─── Disease Detection Store (With Disk Sync) ──────────────────────────────
-  addDiseaseDetection(data) {
-    const record = {
-      _id: data._id || `DISEASE-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-      createdAt: data.createdAt || new Date(),
-      ...data
-    };
-    this.diseaseDetections.unshift(record);
-    saveJsonFile(DISEASE_STORE_FILE, this.diseaseDetections);
-    return record;
-  }
-
-  getDiseaseDetections(userId) {
-    if (!userId) return this.diseaseDetections;
-    return this.diseaseDetections.filter(r => this.matchesUser(r, userId));
-  }
-
-  deleteDiseaseDetection(id) {
-    this.diseaseDetections = this.diseaseDetections.filter(d => String(d._id) !== String(id));
-    saveJsonFile(DISEASE_STORE_FILE, this.diseaseDetections);
   }
 
   // ─── Community Store (With Disk Sync) ──────────────────────────────────────

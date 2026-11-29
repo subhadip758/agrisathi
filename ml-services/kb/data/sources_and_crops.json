@@ -1,0 +1,386 @@
+{
+  "kb_version": "2026.11-india-cibrc-v1",
+  "source_references": [
+    {
+      "ref_code": "PPQS_CIBRC_FUNGICIDES",
+      "title": "Major Uses of Pesticides (Fungicides & Bactericides) — Approved Uses, Dosages & Waiting Periods",
+      "publisher": "Directorate of Plant Protection, Quarantine & Storage (PPQS) / CIB&RC, Ministry of Agriculture & Farmers Welfare, Govt. of India",
+      "authority_tier": "statutory_cibrc_ppqs",
+      "document_identifier": "CIBRC-MUP-FUNGICIDES",
+      "source_url": "https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides",
+      "publication_date": "2024-01-01",
+      "accessed_date": "2026-11-26",
+      "notes": "Primary statutory source for registered active ingredients, formulations, approved crop-target pairs, dosages, water volumes, and waiting periods (PHI) in India."
+    },
+    {
+      "ref_code": "PPQS_SO_5295E_BAN",
+      "title": "Prohibition of Streptomycin + Tetracycline in Agriculture Order, 2021 (S.O. 5295(E))",
+      "publisher": "Ministry of Agriculture and Farmers Welfare / CIB&RC",
+      "authority_tier": "statutory_cibrc_ppqs",
+      "document_identifier": "S.O.5295(E)",
+      "source_url": "https://ppqs.gov.in/",
+      "publication_date": "2021-12-17",
+      "accessed_date": "2026-11-26",
+      "notes": "Phase-out and prohibition of agricultural use of Streptomycin + Tetracycline (Streptocycline) effective Jan 1, 2024 due to AMR risk."
+    },
+    {
+      "ref_code": "INSECTICIDES_RULES_1971",
+      "title": "The Insecticides Rules, 1971 — Toxicity Classification & Packaging Label Triangle Standards",
+      "publisher": "Central Insecticides Board & Registration Committee (CIB&RC), Govt. of India",
+      "authority_tier": "statutory_cibrc_ppqs",
+      "document_identifier": "INSECTICIDES-RULES-1971",
+      "source_url": "https://ppqs.gov.in/",
+      "publication_date": "1971-10-30",
+      "accessed_date": "2026-11-26",
+      "notes": "Defines Red (Extremely Toxic), Yellow (Highly Toxic), Blue (Moderately Toxic), and Green (Slightly Toxic) warning triangles and mandatory PPE/storage/disposal practices."
+    },
+    {
+      "ref_code": "TNAU_AGRITECH_CROP_PROTECTION",
+      "title": "TNAU Agritech Portal — Crop Protection & Integrated Disease Management Guides",
+      "publisher": "Tamil Nadu Agricultural University (TNAU)",
+      "authority_tier": "sau_bckv_tnau",
+      "document_identifier": "TNAU-AGRITECH-PP",
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases.html",
+      "publication_date": "2024-01-01",
+      "accessed_date": "2026-11-26",
+      "notes": "Disease symptom descriptions, Trichoderma viride, Pseudomonas fluorescens, Neem formulations, and cultural IPM guidelines."
+    },
+    {
+      "ref_code": "NIPHM_AESA_IPM",
+      "title": "AESA-Based Integrated Pest Management (IPM) Packages for Crops",
+      "publisher": "National Institute of Plant Health Management (NIPHM) & DPPQ&S",
+      "authority_tier": "icar_national",
+      "document_identifier": "NIPHM-AESA-IPM",
+      "source_url": "https://niphm.gov.in/",
+      "publication_date": "2023-01-01",
+      "accessed_date": "2026-11-26",
+      "notes": "Agro-Ecosystem Analysis (AESA) bio-intensive IPM protocols prioritizing cultural, mechanical, and biological suppression."
+    },
+    {
+      "ref_code": "ICAR_NRIIPM",
+      "title": "ICAR-NRIIPM Crop-Wise Integrated Pest & Disease Management Advisories",
+      "publisher": "ICAR-National Research Institute for Integrated Pest Management",
+      "authority_tier": "icar_national",
+      "document_identifier": "ICAR-NRIIPM-IPM",
+      "source_url": "https://nriipm.icar.gov.in/",
+      "publication_date": "2024-01-01",
+      "accessed_date": "2026-11-26",
+      "notes": "National IPM advisories for rice, tomato, potato, brinjal, chilli, and mango."
+    },
+    {
+      "ref_code": "BCKV_WB_ADVISORY",
+      "title": "Bidhan Chandra Krishi Viswavidyalaya (BCKV) — West Bengal Crop Disease Management & AICRP Recommendations",
+      "publisher": "Bidhan Chandra Krishi Viswavidyalaya (BCKV), Mohanpur, Nadia, West Bengal",
+      "authority_tier": "sau_bckv_tnau",
+      "document_identifier": "BCKV-WB-PATHOLOGY",
+      "source_url": "https://www.bckv.edu.in/",
+      "publication_date": "2024-01-01",
+      "accessed_date": "2026-11-26",
+      "notes": "West Bengal alluvial/coastal zone advisories for Potato Late Blight, Rice Blast, Brinjal Bacterial Wilt & Phomopsis, and Mango Anthracnose/Malformation."
+    },
+    {
+      "ref_code": "CABI_PLANTWISE",
+      "title": "CABI PlantwisePlus Knowledge Bank — Diagnostic & Management Factsheets",
+      "publisher": "CABI International",
+      "authority_tier": "international_fao_cabi",
+      "document_identifier": "CABI-PWKB",
+      "source_url": "https://plantwiseplusknowledgebank.org/",
+      "publication_date": "2024-01-01",
+      "accessed_date": "2026-11-26",
+      "notes": "Global pathology life cycle, transmission, and abiotic differential diagnosis references."
+    },
+    {
+      "ref_code": "FAO_IPM",
+      "title": "FAO Integrated Pest Management (IPM) & Pesticide Risk Reduction Guidelines",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "authority_tier": "international_fao_cabi",
+      "document_identifier": "FAO-IPM-GUIDE",
+      "source_url": "https://www.fao.org/pest-and-pesticide-management/ipm/en/",
+      "publication_date": "2023-01-01",
+      "accessed_date": "2026-11-26",
+      "notes": "International IPM hierarchy, resistance management, and safe application standards."
+    }
+  ],
+  "crops": [
+    {
+      "slug": "tomato",
+      "common_name": "Tomato",
+      "scientific_name": "Solanum lycopersicum",
+      "names_i18n": {"en": "Tomato", "hi": "टमाटर", "bn": "টমেটো"},
+      "major_indian_states": ["West Bengal", "Andhra Pradesh", "Madhya Pradesh", "Karnataka", "Odisha", "Bihar", "Maharashtra", "Tamil Nadu"],
+      "is_supported": true
+    },
+    {
+      "slug": "potato",
+      "common_name": "Potato",
+      "scientific_name": "Solanum tuberosum",
+      "names_i18n": {"en": "Potato", "hi": "आलू", "bn": "আলু"},
+      "major_indian_states": ["Uttar Pradesh", "West Bengal", "Bihar", "Gujarat", "Madhya Pradesh", "Punjab"],
+      "is_supported": true
+    },
+    {
+      "slug": "rice",
+      "common_name": "Rice (Paddy)",
+      "scientific_name": "Oryza sativa",
+      "names_i18n": {"en": "Rice (Paddy)", "hi": "धान (चावल)", "bn": "ধান"},
+      "major_indian_states": ["West Bengal", "Uttar Pradesh", "Punjab", "Odisha", "Andhra Pradesh", "Tamil Nadu", "Assam", "Bihar"],
+      "is_supported": true
+    },
+    {
+      "slug": "chilli_pepper",
+      "common_name": "Chilli / Pepper",
+      "scientific_name": "Capsicum annuum",
+      "names_i18n": {"en": "Chilli / Pepper", "hi": "मिर्च / शिमला मिर्च", "bn": "লঙ্কা / ক্যাপসিকাম"},
+      "major_indian_states": ["Andhra Pradesh", "Telangana", "Madhya Pradesh", "Karnataka", "West Bengal", "Odisha", "Tamil Nadu"],
+      "is_supported": true
+    },
+    {
+      "slug": "brinjal",
+      "common_name": "Brinjal (Eggplant)",
+      "scientific_name": "Solanum melongena",
+      "names_i18n": {"en": "Brinjal (Eggplant)", "hi": "बैंगन", "bn": "বেগুন"},
+      "major_indian_states": ["West Bengal", "Odisha", "Gujarat", "Bihar", "Madhya Pradesh", "Maharashtra", "Tamil Nadu"],
+      "is_supported": true
+    },
+    {
+      "slug": "mango",
+      "common_name": "Mango",
+      "scientific_name": "Mangifera indica",
+      "names_i18n": {"en": "Mango", "hi": "आम", "bn": "আম"},
+      "major_indian_states": ["Uttar Pradesh", "Andhra Pradesh", "Karnataka", "Bihar", "West Bengal", "Maharashtra", "Gujarat", "Tamil Nadu"],
+      "is_supported": true
+    },
+    {
+      "slug": "maize",
+      "common_name": "Maize (Corn)",
+      "scientific_name": "Zea mays",
+      "names_i18n": {"en": "Maize (Corn)", "hi": "मक्का", "bn": "ভুট্টা"},
+      "major_indian_states": ["Karnataka", "Madhya Pradesh", "Maharashtra", "Bihar", "Rajasthan", "West Bengal"],
+      "is_supported": true
+    },
+    {
+      "slug": "apple",
+      "common_name": "Apple",
+      "scientific_name": "Malus domestica",
+      "names_i18n": {"en": "Apple", "hi": "सेब", "bn": "আপেল"},
+      "major_indian_states": ["Jammu and Kashmir", "Himachal Pradesh", "Uttarakhand"],
+      "is_supported": true
+    },
+    {
+      "slug": "grape",
+      "common_name": "Grape",
+      "scientific_name": "Vitis vinifera",
+      "names_i18n": {"en": "Grape", "hi": "अंगूर", "bn": "আঙুর"},
+      "major_indian_states": ["Maharashtra", "Karnataka", "Tamil Nadu", "Mizoram"],
+      "is_supported": true
+    }
+  ],
+  "approved_pesticide_labels": [
+    {
+      "cibrc_registration_ref": "CIBRC-AZOXY-23SC",
+      "active_ingredient": "Azoxystrobin",
+      "formulation": "23% SC",
+      "concentration": "23% w/w SC",
+      "toxicity_label_color": "Blue",
+      "toxicity_category": "Moderately Toxic (Category III)",
+      "approved_crops_json": ["Tomato", "Potato", "Chilli", "Mango", "Grapes", "Cucumber", "Cumin", "Pomegranate"],
+      "is_banned_or_phased_out": false,
+      "regulatory_notes": "Broad-spectrum strobilurin (QoI, FRAC 11). Rotate with non-QoI contact fungicides to prevent resistance.",
+      "source_ref_code": "PPQS_CIBRC_FUNGICIDES",
+      "publication_date": "2024-01-01",
+      "last_verified": "2026-11-26"
+    },
+    {
+      "cibrc_registration_ref": "CIBRC-MANCOZEB-75WP",
+      "active_ingredient": "Mancozeb",
+      "formulation": "75% WP",
+      "concentration": "75% w/w WP",
+      "toxicity_label_color": "Green",
+      "toxicity_category": "Slightly Toxic (Category IV)",
+      "approved_crops_json": ["Paddy", "Potato", "Tomato", "Wheat", "Maize", "Grapes", "Chilli", "Apple"],
+      "is_banned_or_phased_out": false,
+      "regulatory_notes": "Multi-site contact protectant dithiocarbamate (FRAC M03). Specific numeric PHI varies or is blank on legacy CIB&RC schedules; verify physical container leaflet.",
+      "source_ref_code": "PPQS_CIBRC_FUNGICIDES",
+      "publication_date": "2024-01-01",
+      "last_verified": "2026-11-26"
+    },
+    {
+      "cibrc_registration_ref": "CIBRC-TRICYCLAZOLE-75WP",
+      "active_ingredient": "Tricyclazole",
+      "formulation": "75% WP",
+      "concentration": "75% w/w WP",
+      "toxicity_label_color": "Blue",
+      "toxicity_category": "Moderately Toxic (Category III)",
+      "approved_crops_json": ["Paddy"],
+      "is_banned_or_phased_out": false,
+      "regulatory_notes": "Systemic melanin biosynthesis inhibitor specific for Paddy Leaf & Neck Blast. PHI = 30 days per CIB&RC schedule.",
+      "source_ref_code": "PPQS_CIBRC_FUNGICIDES",
+      "publication_date": "2024-01-01",
+      "last_verified": "2026-11-26"
+    },
+    {
+      "cibrc_registration_ref": "CIBRC-HEXACONAZOLE-5EC",
+      "active_ingredient": "Hexaconazole",
+      "formulation": "5% EC",
+      "concentration": "5% w/w EC",
+      "toxicity_label_color": "Blue",
+      "toxicity_category": "Moderately Toxic (Category III)",
+      "approved_crops_json": ["Paddy", "Mango", "Apple", "Grapes", "Groundnut", "Tea"],
+      "is_banned_or_phased_out": false,
+      "regulatory_notes": "Systemic triazole (DMI, FRAC 3). Observe strict PHI (30-40 days depending on crop).",
+      "source_ref_code": "PPQS_CIBRC_FUNGICIDES",
+      "publication_date": "2024-01-01",
+      "last_verified": "2026-11-26"
+    },
+    {
+      "cibrc_registration_ref": "CIBRC-CHLOROTHALONIL-75WP",
+      "active_ingredient": "Chlorothalonil",
+      "formulation": "75% WP",
+      "concentration": "75% w/w WP",
+      "toxicity_label_color": "Blue",
+      "toxicity_category": "Moderately Toxic (Category III)",
+      "approved_crops_json": ["Potato", "Chilli", "Groundnut", "Apple", "Grapes", "Cauliflower", "Watermelon"],
+      "is_banned_or_phased_out": false,
+      "regulatory_notes": "Multi-site chloronitrile contact fungicide (FRAC M05). Toxic to fish/aquatic organisms; avoid water drift.",
+      "source_ref_code": "PPQS_CIBRC_FUNGICIDES",
+      "publication_date": "2024-01-01",
+      "last_verified": "2026-11-26"
+    },
+    {
+      "cibrc_registration_ref": "CIBRC-METALAXYL8-MANCOZEB64-WP",
+      "active_ingredient": "Metalaxyl 8% + Mancozeb 64%",
+      "formulation": "72% WP",
+      "concentration": "8% + 64% WP",
+      "toxicity_label_color": "Blue",
+      "toxicity_category": "Moderately Toxic (Category III)",
+      "approved_crops_json": ["Potato", "Grapes", "Mustard", "Black Pepper", "Tobacco", "Pearl Millet"],
+      "is_banned_or_phased_out": false,
+      "regulatory_notes": "Combined systemic phenylamide + contact protectant for Oomycetes (Late Blight / Downy Mildew). Strict PHI >= 7 weeks (49 days) on Potato & Grapes.",
+      "source_ref_code": "PPQS_CIBRC_FUNGICIDES",
+      "publication_date": "2024-01-01",
+      "last_verified": "2026-11-26"
+    },
+    {
+      "cibrc_registration_ref": "CIBRC-TEBUCONAZOLE-259EC",
+      "active_ingredient": "Tebuconazole",
+      "formulation": "25.9% EC",
+      "concentration": "25.9% w/w EC",
+      "toxicity_label_color": "Blue",
+      "toxicity_category": "Moderately Toxic (Category III)",
+      "approved_crops_json": ["Chilli", "Paddy", "Groundnut", "Onion"],
+      "is_banned_or_phased_out": false,
+      "regulatory_notes": "Systemic triazole fungicide (FRAC 3). PHI = 5 days (Chilli), 10 days (Rice).",
+      "source_ref_code": "PPQS_CIBRC_FUNGICIDES",
+      "publication_date": "2024-01-01",
+      "last_verified": "2026-11-26"
+    },
+    {
+      "cibrc_registration_ref": "CIBRC-CAPTAN-75WP",
+      "active_ingredient": "Captan",
+      "formulation": "75% WP",
+      "concentration": "75% w/w WP",
+      "toxicity_label_color": "Green",
+      "toxicity_category": "Slightly Toxic (Category IV)",
+      "approved_crops_json": ["Apple", "Grapes"],
+      "is_banned_or_phased_out": false,
+      "regulatory_notes": "Contact phthalimide protectant (FRAC M04). PHI = 8 days for Apple Scab and Grape Downy Mildew.",
+      "source_ref_code": "PPQS_CIBRC_FUNGICIDES",
+      "publication_date": "2024-01-01",
+      "last_verified": "2026-11-26"
+    },
+    {
+      "cibrc_registration_ref": "CIBRC-COPPER-OXY-50WP",
+      "active_ingredient": "Copper Oxychloride",
+      "formulation": "50% WP",
+      "concentration": "50% w/w WP",
+      "toxicity_label_color": "Blue",
+      "toxicity_category": "Moderately Toxic (Category III)",
+      "approved_crops_json": ["Potato", "Chilli", "Citrus", "Grapes", "Banana", "Coffee", "Cardamom"],
+      "is_banned_or_phased_out": false,
+      "regulatory_notes": "Inorganic copper protectant fungicide & bactericide. Do not apply in extreme heat or mix with acidic sprays.",
+      "source_ref_code": "PPQS_CIBRC_FUNGICIDES",
+      "publication_date": "2024-01-01",
+      "last_verified": "2026-11-26"
+    },
+    {
+      "cibrc_registration_ref": "CIBRC-CARBENDAZIM-50WP",
+      "active_ingredient": "Carbendazim",
+      "formulation": "50% WP",
+      "concentration": "50% w/w WP",
+      "toxicity_label_color": "Blue",
+      "toxicity_category": "Moderately Toxic (Category III)",
+      "approved_crops_json": ["Paddy", "Cotton", "Groundnut", "Wheat", "Barley"],
+      "is_banned_or_phased_out": false,
+      "regulatory_notes": "Benzimidazole systemic fungicide (FRAC 1). Subject to periodic CIB&RC regulatory review; verify current state advisory and container label.",
+      "source_ref_code": "PPQS_CIBRC_FUNGICIDES",
+      "publication_date": "2024-01-01",
+      "last_verified": "2026-11-26"
+    },
+    {
+      "cibrc_registration_ref": "CIBRC-STREPTOMYCIN-TETRA-PROHIBITED",
+      "active_ingredient": "Streptomycin Sulphate 9% + Tetracycline Hydrochloride 1%",
+      "formulation": "SP",
+      "concentration": "9% + 1% SP",
+      "toxicity_label_color": "Yellow",
+      "toxicity_category": "Phased Out / Prohibited (S.O. 5295(E))",
+      "approved_crops_json": [],
+      "is_banned_or_phased_out": true,
+      "regulatory_notes": "PROHIBITED / PHASED OUT in India under Ministry of Agriculture Order S.O. 5295(E) effective Jan 1, 2024 to combat Antimicrobial Resistance (AMR). Never recommend.",
+      "source_ref_code": "PPQS_SO_5295E_BAN",
+      "publication_date": "2021-12-17",
+      "last_verified": "2026-11-26"
+    }
+  ],
+  "safety_instructions": [
+    {
+      "toxicity_classification": "Green — Slightly Toxic (Category IV)",
+      "gloves_required": "Chemical-resistant nitrile or rubber gloves during mixing and spraying",
+      "mask_or_respirator": "Dust/mist mask (N95 or triple-layer protective mask) especially for WP powder formulations",
+      "protective_clothing": "Long-sleeved shirt, full trousers, closed waterproof footwear, and apron during mixing",
+      "eye_protection": "Protective safety goggles during powder measurement and mixing",
+      "wind_drift_precaution": "Spray early morning or late afternoon when wind speed is calm (<10 km/h); never spray against wind.",
+      "water_source_precaution": "Keep spray operations and equipment washing at least 15-30 m away from ponds, wells, canals, and fish habitats.",
+      "children_livestock_precaution": "Keep children, pregnant women, and livestock out of treated plots until foliage has completely dried (and respect label REI if specified).",
+      "storage_instruction": "Store locked in original labeled container away from food, animal feed, sunlight, and children.",
+      "container_disposal": "Triple-rinse empty containers into spray tank, puncture to prevent reuse, and dispose through authorized collection centers; never burn or reuse for water/food.",
+      "environmental_precautions": "Avoid spraying during peak bee foraging (mid-day flowering) where pollinators are active.",
+      "safety_i18n": {
+        "en": {
+          "summary": "Category IV (Green Triangle): Use nitrile gloves, N95/dust mask for WP powders, full-sleeve clothing, goggles while mixing, and protect water bodies and children."
+        },
+        "hi": {
+          "summary": "श्रेणी IV (हरा त्रिकोण): घोल बनाते समय दस्ताने, पाउडर फॉर्मूलेशन के लिए मास्क, पूरी बाजू के कपड़े और सुरक्षा चश्मा पहनें; जल स्रोतों व बच्चों से दूर रखें।"
+        },
+        "bn": {
+          "summary": "ক্যাটাগরি IV (সবুজ ত্রিভুজ): গ্লাভস, পাউডার ফর্মুলেশনের জন্য মাস্ক, ফুল-হাতা পোশাক ও চশমা ব্যবহার করুন; পুকুর-নদী, শিশু ও গবাদিপশু থেকে দূরে রাখুন।"
+        }
+      },
+      "source_ref_code": "INSECTICIDES_RULES_1971"
+    },
+    {
+      "toxicity_classification": "Blue — Moderately Toxic (Category III)",
+      "gloves_required": "Mandatory chemical-resistant nitrile or neoprene gloves during handling, mixing, and spraying",
+      "mask_or_respirator": "Mandatory protective face mask / respirator covering nose and mouth (organic vapor/particulate cartridge if enclosed)",
+      "protective_clothing": "Full-length chemical-resistant apron/coverall, long sleeves, full trousers, and rubber boots",
+      "eye_protection": "Splash-proof protective goggles during dilution and foliar spraying",
+      "wind_drift_precaution": "Do not spray during windy conditions or mid-day heat; always walk cross-wind so mist drifts away from operator.",
+      "water_source_precaution": "Strictly prevent drift or runoff into ponds, rivers, aquaculture tanks, or drinking wells (triazole/strobilurin/chlorothalonil are toxic to aquatic life).",
+      "children_livestock_precaution": "Strictly prohibit entry of children, bystanders, and grazing animals during spraying and until spray dries and label REI elapses.",
+      "storage_instruction": "Store in original sealed container inside a cool, dry, locked cabinet away from dwellings, food, and fodder.",
+      "container_disposal": "Triple-rinse empty bottles/pouches into spray tank, crush/puncture container, and bury or hand over per local agricultural disposal guidelines; never wash sprayers in ponds.",
+      "environmental_precautions": "Toxic to fish/aquatic invertebrates (especially Chlorothalonil and Azoxystrobin). Avoid contamination of wetlands.",
+      "safety_i18n": {
+        "en": {
+          "summary": "Category III (Blue Triangle): Mandatory nitrile gloves, respirator/mask, goggles, full protective clothing, strict aquatic/pond buffer, and wash hands/face with soap after spraying."
+        },
+        "hi": {
+          "summary": "श्रेणी III (नीला त्रिकोण): रासायनिक दस्ताने, मास्क/रेस्पिरेटर, चश्मा और पूरे सुरक्षात्मक कपड़े अनिवार्य हैं; तालाबों/जल स्रोतों से दूर रखें और छिड़काव के बाद साबुन से हाथ-मुंह धोएं।"
+        },
+        "bn": {
+          "summary": "ক্যাটাগরি III (নীল ত্রিভুজ): গ্লাভস, মাস্ক/রেসপিরেটর, সুরক্ষা চশমা ও পুরো হাতার পোশাক বাধ্যতামূলক; পুকুর বা জলাশয়ে স্প্রে-র জল মিশতে দেবেন না এবং শেষে সাবান দিয়ে হাত-মুখ ধুয়ে নিন।"
+        }
+      },
+      "source_ref_code": "INSECTICIDES_RULES_1971"
+    }
+  ]
+}

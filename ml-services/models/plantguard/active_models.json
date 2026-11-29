@@ -1,0 +1,7 @@
+{
+  "plant_nonplant": "C:\\Users\\Subhadip\\Downloads\\Agrisathi-V3-main\\Agrisathi-V3-main\\ml-services\\models\\plantguard\\plant_nonplant\\mobilenetv3_large_100.pt",
+  "crop_id": "C:\\Users\\Subhadip\\Downloads\\Agrisathi-V3-main\\Agrisathi-V3-main\\ml-services\\models\\plantguard\\crop_id\\efficientnet_b0.pt",
+  "health": "C:\\Users\\Subhadip\\Downloads\\Agrisathi-V3-main\\Agrisathi-V3-main\\ml-services\\models\\plantguard\\health\\efficientnet_b0.pt",
+  "disease_id": "C:\\Users\\Subhadip\\Downloads\\Agrisathi-V3-main\\Agrisathi-V3-main\\ml-services\\models\\plantguard\\disease_id\\efficientnet_b0.pt",
+  "selected_disease_arch": "efficientnet_b0"
+}

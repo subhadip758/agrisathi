@@ -3,11 +3,12 @@ import IrrigationForm from '../components/irrigation/IrrigationForm';
 import IrrigationSchedule from '../components/irrigation/IrrigationSchedule';
 import RuleBasedPlanner from '../components/irrigation/RuleBasedPlanner';
 import IrrigationRecommendationCard from '../components/irrigation/IrrigationRecommendationCard';
-import { Sprout, Brain, History, Trash2, Droplet, Calendar, AlertCircle } from 'lucide-react';
+import { Sprout, Brain, History, Trash2 } from 'lucide-react';
 import FloatingChatButton from '../components/chatbot/Floatingchatbutton';
 import { useLanguage } from '../context/LanguageContext';
 import irrigationTranslations from '../i18n/irrigation';
 import irrigationService from '../services/irrigationService';
+import { saveFarmerSectionInput } from '../utils/farmerContextStore';
 
 const IrrigationPlanner = () => {
   const { language } = useLanguage();
@@ -17,36 +18,52 @@ const IrrigationPlanner = () => {
   const [activeTab, setActiveTab] = useState('rule-based');
   const [schedule, setSchedule] = useState(null);
   const [mlPrediction, setMlPrediction] = useState(null);
-  const [setMlRecommendation] = useState(null);
+  const [, setMlRecommendation] = useState(null);
   const [showMLInsights, setShowMLInsights] = useState(false);
 
   // Persistent History State
   const [historyList, setHistoryList] = useState([]);
-  const [loadingHistory, setLoadingHistory] = useState(false);
+  const [, setLoadingHistory] = useState(false);
   const [selectedHistorySchedule, setSelectedHistorySchedule] = useState(null);
+
+  const deduplicateSchedules = (arr) => {
+    const seen = new Set();
+    const out = [];
+    for (const item of arr) {
+      if (!item) continue;
+      const key = String(item.scheduleId || item._id);
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(item);
+      }
+    }
+    out.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    return out;
+  };
 
   const loadHistory = async () => {
     try {
       setLoadingHistory(true);
-      let items = [];
+      const response = await irrigationService.getRuleBasedSchedules().catch(() => null);
+      const serverItems = response?.data || response;
+      if (Array.isArray(serverItems)) {
+        const clean = deduplicateSchedules(serverItems);
+        setHistoryList(clean);
+        localStorage.setItem('agrisathi_irrigation_history', JSON.stringify(clean));
+        if (clean.length > 0) {
+          saveFarmerSectionInput('irrigation', clean[0]);
+        }
+        return;
+      }
+
+      // Offline fallback only
       const rawLocal = localStorage.getItem('agrisathi_irrigation_history');
       if (rawLocal) {
-        try { items = JSON.parse(rawLocal); } catch (_) {}
-      }
-      if (!Array.isArray(items)) items = [];
-
-      try {
-        const response = await irrigationService.getRuleBasedSchedules().catch(() => null);
-        const serverItems = response?.data || response || [];
-        if (Array.isArray(serverItems) && serverItems.length > 0) {
-          const existingIds = new Set(items.map(i => String(i._id)));
-          const serverFiltered = serverItems.filter(i => !existingIds.has(String(i._id)));
-          items = [...items, ...serverFiltered];
+        const parsed = JSON.parse(rawLocal);
+        if (Array.isArray(parsed)) {
+          setHistoryList(deduplicateSchedules(parsed));
         }
-      } catch (_) {}
-
-      setHistoryList(items);
-      localStorage.setItem('agrisathi_irrigation_history', JSON.stringify(items));
+      }
     } catch (err) {
       console.warn('Failed to load irrigation history:', err);
     } finally {
@@ -59,32 +76,117 @@ const IrrigationPlanner = () => {
     const handleUpdate = () => loadHistory();
     window.addEventListener('agrisathi_irrigation_updated', handleUpdate);
     return () => window.removeEventListener('agrisathi_irrigation_updated', handleUpdate);
-  }, [activeTab]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleScheduleReceived = (data) => {
     setSchedule(data);
+    saveFarmerSectionInput('irrigation', data);
     loadHistory();
   };
 
   const handleMLPredictionReceived = (prediction) => {
     setMlPrediction(prediction);
     setShowMLInsights(true);
+    saveFarmerSectionInput('irrigation', { mlPrediction: prediction });
   };
 
   const handleMLRecommendationReceived = (rec) => {
     setMlRecommendation(rec);
   };
 
+  const hTxt = ({
+    en: {
+      confirmDelete: 'Are you sure you want to delete this saved irrigation schedule?',
+      backToHistory: '← Back to Irrigation History',
+      savedTitle: 'Saved Irrigation History',
+      savedSubtitle: 'All past rule-based and AI schedules stored persistently',
+      record: 'Record',
+      records: 'Records',
+      savedSchedule: 'Saved Schedule',
+      cropPlan: 'Irrigation Plan',
+      acre: 'Acre',
+      urgencySuffix: 'Urgency',
+      deleteSchedule: 'Delete Schedule',
+      frequency: 'Frequency:',
+      waterQty: 'Water Quantity:',
+      liters: 'Liters',
+      duration: 'Duration:',
+      mins: 'mins',
+      weeklyTotal: 'Weekly Total:',
+      perAcre: 'per acre'
+    },
+    hi: {
+      confirmDelete: 'क्या आप वाकई इस सहेजे गए सिंचाई शेड्यूल को हटाना चाहते हैं?',
+      backToHistory: '← सिंचाई इतिहास पर वापस जाएं',
+      savedTitle: 'सहेजा गया सिंचाई इतिहास',
+      savedSubtitle: 'सभी पिछले नियम-आधारित और AI शेड्यूल स्थायी रूप से सहेजे गए',
+      record: 'रिकॉर्ड',
+      records: 'रिकॉर्ड',
+      savedSchedule: 'सहेजा गया शेड्यूल',
+      cropPlan: 'सिंचाई योजना',
+      acre: 'एकड़',
+      urgencySuffix: 'तात्कालिकता',
+      deleteSchedule: 'शेड्यूल हटाएं',
+      frequency: 'आवृत्ति:',
+      waterQty: 'पानी की मात्रा:',
+      liters: 'लीटर',
+      duration: 'अवधि:',
+      mins: 'मिनट',
+      weeklyTotal: 'साप्ताहिक कुल:',
+      perAcre: 'प्रति एकड़'
+    },
+    bn: {
+      confirmDelete: 'আপনি কি নিশ্চিত যে আপনি এই সংরক্ষিত সেচ সময়সূচী মুছতে চান?',
+      backToHistory: '← সেচের ইতিহাসে ফিরে যান',
+      savedTitle: 'সংরক্ষিত সেচের ইতিহাস',
+      savedSubtitle: 'সমস্ত নিয়ম-ভিত্তিক এবং AI সময়সূচী স্থায়ীভাবে সংরক্ষিত',
+      record: 'রেকর্ড',
+      records: 'টি রেকর্ড',
+      savedSchedule: 'সংরক্ষিত সময়সূচী',
+      cropPlan: 'সেচ পরিকল্পনা',
+      acre: 'একর',
+      urgencySuffix: 'জরুরিতা',
+      deleteSchedule: 'সময়সূচী মুছুন',
+      frequency: 'পুনরাবৃত্তি:',
+      waterQty: 'জলের পরিমাণ:',
+      liters: 'লিটার',
+      duration: 'সময়কাল:',
+      mins: 'মিনিট',
+      weeklyTotal: 'সাপ্তাহিক মোট:',
+      perAcre: 'প্রতি একর'
+    }
+  }[language] || {
+    confirmDelete: 'Are you sure you want to delete this saved irrigation schedule?',
+    backToHistory: '← Back to Irrigation History',
+    savedTitle: 'Saved Irrigation History',
+    savedSubtitle: 'All past rule-based and AI schedules stored persistently',
+    record: 'Record',
+    records: 'Records',
+    savedSchedule: 'Saved Schedule',
+    cropPlan: 'Irrigation Plan',
+    acre: 'Acre',
+    urgencySuffix: 'Urgency',
+    deleteSchedule: 'Delete Schedule',
+    frequency: 'Frequency:',
+    waterQty: 'Water Quantity:',
+    liters: 'Liters',
+    duration: 'Duration:',
+    mins: 'mins',
+    weeklyTotal: 'Weekly Total:',
+    perAcre: 'per acre'
+  });
+
   const handleDeleteHistory = async (e, id) => {
     e.stopPropagation();
-    if (window.confirm('Are you sure you want to delete this saved irrigation schedule?')) {
+    if (window.confirm(hTxt.confirmDelete)) {
       try {
         await irrigationService.deactivateRuleBasedSchedule(id).catch(() => {});
       } catch (_) {}
-      const updated = historyList.filter(item => String(item._id) !== String(id));
+      const updated = historyList.filter(item => String(item.scheduleId || item._id) !== String(id));
       setHistoryList(updated);
       localStorage.setItem('agrisathi_irrigation_history', JSON.stringify(updated));
-      if (selectedHistorySchedule && String(selectedHistorySchedule._id) === String(id)) {
+      if (selectedHistorySchedule && String(selectedHistorySchedule.scheduleId || selectedHistorySchedule._id) === String(id)) {
         setSelectedHistorySchedule(null);
       }
     }
@@ -194,8 +296,8 @@ const IrrigationPlanner = () => {
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                         <div className="bg-blue-50 p-4 rounded-lg">
                           <p className="text-sm text-gray-600 mb-1">{tS.waterAmount}</p>
-                          <p className="text-2xl font-bold text-blue-600">{mlPrediction.prediction.waterAmount?.value || 2500}L</p>
-                          <p className="text-xs text-gray-500">{mlPrediction.prediction.waterAmount?.perArea || 'per acre'}</p>
+                          <p className="text-2xl font-bold text-blue-600">{mlPrediction.prediction.waterAmount?.value ?? 0}L</p>
+                          <p className="text-xs text-gray-500">{mlPrediction.prediction.waterAmount?.perArea || hTxt.perAcre}</p>
                         </div>
                         <div className={`p-4 rounded-lg border-l-4 ${getUrgencyColor(mlPrediction.prediction.urgency)}`}>
                           <p className="text-sm mb-1">{tS.urgencyTitle}</p>
@@ -203,7 +305,7 @@ const IrrigationPlanner = () => {
                         </div>
                         <div className="bg-gray-50 p-4 rounded-lg">
                           <p className="text-sm text-gray-600 mb-1">{tS.soilMoisLabel}</p>
-                          <p className="text-2xl font-bold text-gray-700">{mlPrediction.prediction.conditions?.soilMoisture || 50}%</p>
+                          <p className="text-2xl font-bold text-gray-700">{mlPrediction.prediction.conditions?.soilMoisture ?? 50}%</p>
                         </div>
                       </div>
                     )}
@@ -224,7 +326,7 @@ const IrrigationPlanner = () => {
                     onClick={() => setSelectedHistorySchedule(null)}
                     className="mb-4 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-semibold transition"
                   >
-                    ← Back to Irrigation History
+                    {hTxt.backToHistory}
                   </button>
                   <IrrigationRecommendationCard schedule={selectedHistorySchedule} />
                 </div>
@@ -232,11 +334,11 @@ const IrrigationPlanner = () => {
                 <div className="bg-white rounded-xl shadow-md p-6">
                   <div className="flex justify-between items-center mb-6 border-b pb-4">
                     <div>
-                      <h2 className="text-xl font-bold text-gray-800">Saved Irrigation History</h2>
-                      <p className="text-sm text-gray-500">All past rule-based and AI schedules stored persistently</p>
+                      <h2 className="text-xl font-bold text-gray-800">{hTxt.savedTitle}</h2>
+                      <p className="text-sm text-gray-500">{hTxt.savedSubtitle}</p>
                     </div>
                     <span className="px-3 py-1 bg-purple-50 text-purple-700 text-xs font-bold rounded-full">
-                      {historyList.length} Record{historyList.length === 1 ? '' : 's'}
+                      {historyList.length} {historyList.length === 1 ? hTxt.record : hTxt.records}
                     </span>
                   </div>
 
@@ -261,31 +363,33 @@ const IrrigationPlanner = () => {
                       {historyList.map((item) => {
                         const farm = item.farmDetails || {};
                         const sched = item.irrigationSchedule || {};
-                        const dateStr = item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Saved Schedule';
+                        const rowId = item.scheduleId || item._id;
+                        const dateLocale = language === 'bn' ? 'bn-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
+                        const dateStr = item.createdAt ? new Date(item.createdAt).toLocaleDateString(dateLocale, { day: '2-digit', month: 'short', year: 'numeric' }) : hTxt.savedSchedule;
 
                         return (
                           <div
-                            key={item._id}
+                            key={rowId}
                             className="border-2 border-gray-100 rounded-xl p-5 hover:border-purple-300 hover:shadow-md transition cursor-pointer bg-white relative"
                             onClick={() => setSelectedHistorySchedule(item)}
                           >
                             <div className="flex justify-between items-start mb-3">
                               <div>
                                 <h3 className="font-bold text-gray-800 text-lg">
-                                  {farm.cropType || 'Crop'} Irrigation Plan
+                                  {farm.cropType || 'Crop'} {hTxt.cropPlan}
                                 </h3>
                                 <p className="text-xs text-gray-500">
-                                  {dateStr} • {farm.farmSize || 1} Acre ({farm.soilType || 'Soil'})
+                                  {dateStr} • {farm.farmSize || 1} {hTxt.acre} ({farm.soilType || 'Soil'})
                                 </p>
                               </div>
                               <div className="flex items-center gap-2">
                                 <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getUrgencyColor(sched.urgency || 'medium')}`}>
-                                  {sched.urgency || 'Medium'} Urgency
+                                  {sched.urgency || 'Medium'} {hTxt.urgencySuffix}
                                 </span>
                                 <button
-                                  onClick={(e) => handleDeleteHistory(e, item._id)}
+                                  onClick={(e) => handleDeleteHistory(e, rowId)}
                                   className="text-gray-400 hover:text-red-600 p-1.5 rounded transition"
-                                  title="Delete Schedule"
+                                  title={hTxt.deleteSchedule}
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </button>
@@ -294,20 +398,20 @@ const IrrigationPlanner = () => {
 
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-purple-50/50 p-3 rounded-lg text-xs">
                               <div>
-                                <span className="text-gray-500 block">Frequency:</span>
+                                <span className="text-gray-500 block">{hTxt.frequency}</span>
                                 <span className="font-bold text-gray-800">{sched.frequency || 'Every 3 days'}</span>
                               </div>
                               <div>
-                                <span className="text-gray-500 block">Water Quantity:</span>
-                                <span className="font-bold text-blue-700">{sched.waterQuantity || 2000} Liters</span>
+                                <span className="text-gray-500 block">{hTxt.waterQty}</span>
+                                <span className="font-bold text-blue-700">{sched.waterQuantity ?? 0} {hTxt.liters}</span>
                               </div>
                               <div>
-                                <span className="text-gray-500 block">Duration:</span>
-                                <span className="font-bold text-purple-700">{sched.duration || 30} mins</span>
+                                <span className="text-gray-500 block">{hTxt.duration}</span>
+                                <span className="font-bold text-purple-700">{sched.duration ?? 0} {hTxt.mins}</span>
                               </div>
                               <div>
-                                <span className="text-gray-500 block">Weekly Total:</span>
-                                <span className="font-bold text-indigo-700">{sched.weeklyWaterNeed || 8000} Liters</span>
+                                <span className="text-gray-500 block">{hTxt.weeklyTotal}</span>
+                                <span className="font-bold text-indigo-700">{sched.weeklyWaterNeed ?? 0} {hTxt.liters}</span>
                               </div>
                             </div>
                           </div>

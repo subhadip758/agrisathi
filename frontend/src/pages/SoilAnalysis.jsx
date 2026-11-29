@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import SoilObservationForm from '../components/soil/SoilAnalysisForm';
+import SoilHealthCardForm from '../components/soil/SoilHealthCardForm';
 import SoilAnalysisResult from '../components/soil/SoilResultCard';
 import FloatingChatButton from '../components/chatbot/Floatingchatbutton';
 import { useLanguage } from '../context/LanguageContext';
@@ -12,9 +13,10 @@ const SoilAnalysisPage = () => {
   const t = soilTranslations[language]?.page ?? soilTranslations.en.page;
 
   const [view, setView] = useState('form'); // 'form' | 'result' | 'history'
+  const [inputMode, setInputMode] = useState('observation'); // 'observation' | 'shc'
   const [currentAnalysis, setCurrentAnalysis] = useState(null);
   const [history, setHistory] = useState([]);
-  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [, setLoadingHistory] = useState(true);
 
   // 🔄 Persistent History Fetch on Component Mount & Navigation
   const loadHistory = async () => {
@@ -43,8 +45,42 @@ const SoilAnalysisPage = () => {
     setView('result');
   };
 
+  const soilExtra = {
+    en: {
+      confirmDelete: 'Are you sure you want to delete this soil test record?',
+      savedLabel: 'Saved Soil Test',
+      recentLabel: 'Recent',
+      deleteRecord: 'Delete record',
+      recordSaved: 'record saved persistently',
+      recordsSaved: 'records saved persistently'
+    },
+    hi: {
+      confirmDelete: 'क्या आप वाकई इस मिट्टी परीक्षण रिकॉर्ड को हटाना चाहते हैं?',
+      savedLabel: 'सहेजा गया मिट्टी परीक्षण',
+      recentLabel: 'हाल का',
+      deleteRecord: 'रिकॉर्ड हटाएं',
+      recordSaved: 'रिकॉर्ड स्थायी रूप से सहेजा गया',
+      recordsSaved: 'रिकॉर्ड स्थायी रूप से सहेजे गए'
+    },
+    bn: {
+      confirmDelete: 'আপনি কি নিশ্চিত যে আপনি এই মাটি পরীক্ষার রেকর্ডটি মুছে ফেলতে চান?',
+      savedLabel: 'সংরক্ষিত মাটি পরীক্ষা',
+      recentLabel: 'সাম্প্রতিক',
+      deleteRecord: 'রেকর্ড মুছুন',
+      recordSaved: 'টি রেকর্ড স্থায়ীভাবে সংরক্ষিত',
+      recordsSaved: 'টি রেকর্ড স্থায়ীভাবে সংরক্ষিত'
+    }
+  }[language] || {
+    confirmDelete: 'Are you sure you want to delete this soil test record?',
+    savedLabel: 'Saved Soil Test',
+    recentLabel: 'Recent',
+    deleteRecord: 'Delete record',
+    recordSaved: 'record saved persistently',
+    recordsSaved: 'records saved persistently'
+  };
+
   const handleViewHistory = (id) => {
-    const entry = history.find((h) => String(h._id) === String(id));
+    const entry = history.find((h) => String(h.analysisId || h._id) === String(id));
     if (entry) {
       // Normalize historical entry into complete full-fidelity report structure
       const normalized = {
@@ -82,10 +118,10 @@ const SoilAnalysisPage = () => {
 
   const handleDeleteHistory = async (e, id) => {
     e.stopPropagation();
-    if (window.confirm('Are you sure you want to delete this soil test record?')) {
+    if (window.confirm(soilExtra.confirmDelete)) {
       const updated = await soilService.deleteSoilAnalysis(id);
       setHistory(updated);
-      if (currentAnalysis && String(currentAnalysis._id) === String(id)) {
+      if (currentAnalysis && String(currentAnalysis.analysisId || currentAnalysis._id) === String(id)) {
         setCurrentAnalysis(null);
         setView('form');
       }
@@ -145,7 +181,33 @@ const SoilAnalysisPage = () => {
           {/* Main Area */}
           <div className="lg:col-span-3">
             {view === 'form' && (
-              <SoilObservationForm onAnalysisComplete={handleAnalysisComplete} />
+              <div className="space-y-4">
+                <div className="max-w-4xl mx-auto flex flex-wrap gap-2 bg-white p-2 rounded-xl shadow-sm border border-gray-200">
+                  <button
+                    type="button"
+                    onClick={() => setInputMode('observation')}
+                    className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-bold transition ${
+                      inputMode === 'observation' ? 'bg-green-600 text-white shadow' : 'text-gray-600 hover:bg-gray-100'
+                    }`}
+                  >
+                    {language === 'bn' ? '🌾 মাঠ পর্যবেক্ষণ (ল্যাব ছাড়া)' : language === 'hi' ? '🌾 खेत अवलोकन (बिना लैब)' : '🌾 Field Observation (No Lab)'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setInputMode('shc')}
+                    className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-bold transition ${
+                      inputMode === 'shc' ? 'bg-emerald-700 text-white shadow' : 'text-gray-600 hover:bg-gray-100'
+                    }`}
+                  >
+                    {language === 'bn' ? '🧪 সরকারি সয়েল হেলথ কার্ড (ল্যাব)' : language === 'hi' ? '🧪 सरकारी मृदा स्वास्थ्य कार्ड (लैब)' : '🧪 Govt. Soil Health Card (Lab)'}
+                  </button>
+                </div>
+                {inputMode === 'observation' ? (
+                  <SoilObservationForm onAnalysisComplete={handleAnalysisComplete} />
+                ) : (
+                  <SoilHealthCardForm onAnalysisComplete={handleAnalysisComplete} />
+                )}
+              </div>
             )}
 
             {view === 'result' && currentAnalysis && (
@@ -165,7 +227,7 @@ const SoilAnalysisPage = () => {
                 <div className="flex justify-between items-center mb-6">
                   <h2 className="text-2xl font-bold text-gray-800">{t.pastAnalyses}</h2>
                   <span className="text-xs text-gray-500 font-medium">
-                    {history.length} record{history.length === 1 ? '' : 's'} saved persistently
+                    {history.length} {history.length === 1 ? soilExtra.recordSaved : soilExtra.recordsSaved}
                   </span>
                 </div>
 
@@ -178,25 +240,28 @@ const SoilAnalysisPage = () => {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {history.map((item) => (
+                    {history.map((item) => {
+                      const recId = item.analysisId || item._id;
+                      const dateLoc = language === 'bn' ? 'bn-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
+                      return (
                       <div
-                        key={item._id}
+                        key={recId}
                         className="border-2 border-gray-200 rounded-lg p-5 hover:border-green-400 hover:shadow-md transition cursor-pointer relative group"
-                        onClick={() => handleViewHistory(item._id)}
+                        onClick={() => handleViewHistory(recId)}
                       >
                         <div className="flex justify-between items-start mb-3">
                           <div>
                             <p className="text-sm text-gray-500 font-medium">
-                              {item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Saved Soil Test'}
+                              {item.createdAt ? new Date(item.createdAt).toLocaleDateString(dateLoc, { year: 'numeric', month: 'long', day: 'numeric' }) : soilExtra.savedLabel}
                             </p>
-                            <p className="text-xs text-gray-400">{item.createdAt ? new Date(item.createdAt).toLocaleTimeString('en-IN') : ''}</p>
+                            <p className="text-xs text-gray-400">{item.createdAt ? new Date(item.createdAt).toLocaleTimeString(dateLoc) : ''}</p>
                           </div>
                           <div className="flex items-center gap-2">
                             {getHealthBadge(item.healthClass || item.results?.healthClass)}
                             <button
-                              onClick={(e) => handleDeleteHistory(e, item._id)}
+                              onClick={(e) => handleDeleteHistory(e, recId)}
                               className="text-gray-400 hover:text-red-600 p-1 rounded transition"
-                              title="Delete record"
+                              title={soilExtra.deleteRecord}
                             >
                               🗑️
                             </button>
@@ -217,7 +282,8 @@ const SoilAnalysisPage = () => {
                           <div className="text-sm text-green-600 font-semibold">{t.viewDetails}</div>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -232,21 +298,25 @@ const SoilAnalysisPage = () => {
                 <p className="text-sm text-gray-500 text-center py-4">{t.noHistoryYet}</p>
               ) : (
                 <div className="space-y-3">
-                  {history.slice(0, 3).map((item) => (
+                  {history.slice(0, 3).map((item) => {
+                    const recId = item.analysisId || item._id;
+                    const dateLoc = language === 'bn' ? 'bn-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
+                    return (
                     <div
-                      key={item._id}
+                      key={recId}
                       className="p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-green-400 cursor-pointer transition"
-                      onClick={() => handleViewHistory(item._id)}
+                      onClick={() => handleViewHistory(recId)}
                     >
                       <div className="flex justify-between items-center mb-2">
                         <span className="text-2xl font-bold text-green-600">{item.healthScore || item.results?.healthScore || 75}</span>
                         {getHealthBadge(item.healthClass || item.results?.healthClass)}
                       </div>
                       <p className="text-xs text-gray-500">
-                        {item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : 'Recent'}
+                        {item.createdAt ? new Date(item.createdAt).toLocaleDateString(dateLoc, { day: '2-digit', month: 'short' }) : soilExtra.recentLabel}
                       </p>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
 
@@ -278,8 +348,8 @@ const SoilAnalysisPage = () => {
               <div className="mt-6 pt-6 border-t">
                 <h4 className="text-sm font-bold mb-2 text-gray-700">{t.helpTitle}</h4>
                 <p className="text-xs text-gray-600 mb-3">{t.helpDesc}</p>
-                <a href="tel:1800-xxx-xxxx" className="block w-full px-4 py-2 bg-blue-500 text-white text-center rounded-lg hover:bg-blue-600 transition text-sm font-semibold">
-                  {t.helpline}
+                <a href="tel:1800-180-1551" className="block w-full px-4 py-2 bg-blue-500 text-white text-center rounded-lg hover:bg-blue-600 transition text-sm font-semibold">
+                  {t.helpline} (1800-180-1551)
                 </a>
               </div>
             </div>

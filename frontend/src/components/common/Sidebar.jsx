@@ -3,7 +3,7 @@
 // import sidebarText from "../../i18n/sidebar";
 // import { Link, useLocation } from 'react-router-dom';
 // import {
-//   LayoutDashboard, Sprout, TestTube, CloudRain, Droplets, Bug,
+//   LayoutDashboard, Sprout, TestTube, CloudRain, Droplets,
 //   FlaskConical, BarChart3, TrendingUp, MessageSquare, BookOpen,
 //   Wallet, ShoppingBag, X, Sparkles,
 // } from 'lucide-react';
@@ -50,7 +50,6 @@
 //     { key: 'soil',        icon: TestTube,         path: '/soil-analysis',       color: 'from-amber-500 to-orange-500' },
 //     { key: 'weather',     icon: CloudRain,        path: '/weather',             color: 'from-sky-500 to-blue-500'     },
 //     { key: 'irrigation',  icon: Droplets,         path: '/irrigation',          color: 'from-cyan-500 to-teal-500'    },
-//     { key: 'disease',     icon: Bug,              path: '/disease-detection',   color: 'from-red-500 to-rose-500'     },
 //     { key: 'fertilizer',  icon: FlaskConical,     path: '/fertilizer',          color: 'from-purple-500 to-violet-500'},
 //     { key: 'water',       icon: BarChart3,        path: '/water-analytics',     color: 'from-indigo-500 to-blue-500'  },
 //     { key: 'yield',       icon: TrendingUp,       path: '/yield-prediction',    color: 'from-emerald-500 to-green-500'},
@@ -304,7 +303,7 @@ import { useLanguage } from "../../context/LanguageContext";
 import sidebarText from "../../i18n/sidebar";
 import { Link, useLocation } from 'react-router-dom';
 import {
-  LayoutDashboard, Sprout, TestTube, CloudRain, Droplets, Bug,
+  LayoutDashboard, Sprout, TestTube, CloudRain, Droplets,
   FlaskConical, BarChart3, TrendingUp, MessageSquare, BookOpen,
   Wallet, ShoppingBag, X, Sparkles,
 } from 'lucide-react';
@@ -352,7 +351,6 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
     { key: 'soil',        icon: TestTube,         path: '/soil-analysis',       color: 'from-amber-500 to-orange-500' },
     { key: 'weather',     icon: CloudRain,        path: '/weather',             color: 'from-sky-500 to-blue-500'     },
     { key: 'irrigation',  icon: Droplets,         path: '/irrigation',          color: 'from-cyan-500 to-teal-500'    },
-    { key: 'disease',     icon: Bug,              path: '/disease-detection',   color: 'from-red-500 to-rose-500'     },
     { key: 'fertilizer',  icon: FlaskConical,     path: '/fertilizer',          color: 'from-purple-500 to-violet-500'},
     { key: 'water',       icon: BarChart3,        path: '/water-analytics',     color: 'from-indigo-500 to-blue-500'  },
     { key: 'yield',       icon: TrendingUp,       path: '/yield-prediction',    color: 'from-emerald-500 to-green-500'},

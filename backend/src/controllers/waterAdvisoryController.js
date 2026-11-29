@@ -1,10 +1,10 @@
 const mongoose = require('mongoose');
 const { generateWaterAdvisory } = require('../services/waterAdvisoryRules');
-const WaterSource = require('../models/WaterSource');
+const jsonFileStore = require('../utils/jsonFileStore');
 
 /**
  * Get water advisory based on farmer inputs
- * POST /api/water/advisory
+ * POST /api/v1/water/advisory
  */
 const getWaterAdvisory = async (req, res) => {
   try {
@@ -26,7 +26,9 @@ const getWaterAdvisory = async (req, res) => {
       'waterDrainage', 'soilMoisture', 'temperature', 'rainfall'
     ];
 
-    const missingFields = requiredFields.filter(field => !req.body[field]);
+    const missingFields = requiredFields.filter(
+      field => req.body[field] === undefined || req.body[field] === null || req.body[field] === ''
+    );
     
     if (missingFields.length > 0) {
       return res.status(400).json({
@@ -37,34 +39,28 @@ const getWaterAdvisory = async (req, res) => {
       });
     }
 
-    // Generate water advisory using rule engine
+    // Generate authentic FAO-56 / ICAR rule-based water advisory (without inflating WaterSource inventory)
     const advisory = generateWaterAdvisory(req.body);
+    const normalizedPayload = {
+      ...advisory,
+      decision: advisory.irrigationDecision,
+      title: advisory.irrigationDecision,
+      recommendation: advisory.farmerMessage,
+      nextWatering: advisory.bestTime,
+      urgency: advisory.waterQuantity,
+    };
 
-    // Save water source / usage entry in database for persistent context
-    if (mongoose.connection.readyState === 1) {
-      try {
-        const newWaterRecord = new WaterSource({
-          farmerId: validUserId,
-          sourceType: 'well',
-          name: `${cropType || 'Crop'} Irrigation Water Source`,
-          capacity: 50000,
-          currentAvailability: 35000,
-          costPerUnit: 0,
-          sustainabilityRating: 4,
-          qualityRating: 4,
-          notes: `Drainage: ${waterDrainage}, Moisture: ${soilMoisture}, Stage: ${cropStage}`,
-          createdAt: new Date()
-        });
-        await newWaterRecord.save();
-      } catch (dbErr) {
-        console.warn('Water advisory record save warning:', dbErr.message);
-      }
-    }
+    try {
+      jsonFileStore.addWaterAdvisory({
+        farmerId: validUserId,
+        inputs: req.body,
+        advisory: normalizedPayload,
+      });
+    } catch (_) {}
 
-    // Return success response
     return res.status(200).json({
       success: true,
-      data: advisory,
+      data: normalizedPayload,
       message: 'Water advisory generated successfully'
     });
 

@@ -4,6 +4,8 @@ import { ArrowRight } from 'lucide-react';
 import FloatingChatButton from '../components/chatbot/Floatingchatbutton';
 import { useLanguage } from '../context/LanguageContext';
 import landingTranslations from '../i18n/dashboard';
+import api from '../services/api';
+import { enqueueOfflineAction } from '../utils/offlineSyncQueue';
 
 /* ─── Google Fonts inject (once) ──────────────────────────────────────── */
 if (!document.getElementById('agrisathi-fonts')) {
@@ -292,11 +294,6 @@ const SERVICE_IMAGES = [
     alt: 'Weather crop advisories',
   },
   {
-    src: '/assets/images/pest_protection_crop.png',
-    fallback: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=800&q=80',
-    alt: 'Crop protection and pest solutions',
-  },
-  {
     src: '/assets/images/ai_satellite_drone.png',
     fallback: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=800&q=80',
     alt: 'AI and remote sensing',
@@ -544,10 +541,26 @@ function HeroRatingSection({ t }) {
 
   const active = hovered || selected;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!selected) return;
     setSubmitting(true);
-    setTimeout(() => { setSubmitting(false); setSubmitted(true); }, 900);
+    try {
+      await api.post('/feedback/dashboard', {
+        rating: selected,
+        categories: category,
+        message: feedback,
+      });
+      setSubmitted(true);
+    } catch (_) {
+      enqueueOfflineAction({
+        url: '/feedback/dashboard',
+        method: 'POST',
+        body: { rating: selected, categories: category, message: feedback },
+      });
+      setSubmitted(true);
+    } finally {
+      setSubmitting(false);
+    }
   };
   const handleReset = () => { setSubmitted(false); setSelected(0); setFeedback(''); setCategory([]); };
 
@@ -723,9 +736,9 @@ function FarmerWorkflowGuideline({ language }) {
     : '💡 Farmer Guideline: Recommended Order for Maximum AI Accuracy';
 
   const subtitle = isBn
-    ? 'কৃষক ভাইগণ, যদি আপনি মেনুবারের নির্দেশিত ক্রমানুসারে (Dashboard ➔ Weather ➔ Soil ➔ Irrigation ➔ Water ➔ Yield ➔ Disease) টুলগুলো ব্যবহার করেন, তবে তথ্যগুলো স্বয়ংসক্রিয়ভাবে লিঙ্ক হবে এবং সবচেয়ে নির্ভুল ফলাফল পাবেন।'
+    ? 'কৃষক ভাইগণ, যদি আপনি মেনুবারের নির্দেশিত ক্রমানুসারে (Dashboard ➔ Weather ➔ Soil ➔ Irrigation ➔ Water ➔ Yield) টুলগুলো ব্যবহার করেন, তবে তথ্যগুলো স্বয়ংসক্রিয়ভাবে লিঙ্ক হবে এবং সবচেয়ে নির্ভুল ফলাফল পাবেন।'
     : isHi
-    ? 'किसान भाइयों, यदि आप (Dashboard ➔ Weather ➔ Soil ➔ Irrigation ➔ Water ➔ Yield ➔ Disease) क्रम का पालन करते हैं, तो डेटा ऑटो-लिंक होगा और सबसे सटीक सलाह मिलेगी।'
+    ? 'किसान भाइयों, यदि आप (Dashboard ➔ Weather ➔ Soil ➔ Irrigation ➔ Water ➔ Yield) क्रम का पालन करते हैं, तो डेटा ऑटो-लिंक होगा और सबसे सटीक सलाह मिलेगी।'
     : 'For maximum precision and auto-filled farm parameters, farmers are advised to follow this recommended sequence:';
 
   const steps = [
@@ -734,7 +747,6 @@ function FarmerWorkflowGuideline({ language }) {
     { num: '3', title: isBn ? '3. সেচ (Irrigation)' : isHi ? '3. सिंचाई (Irrigation)' : '3. Irrigation Planner', desc: isBn ? 'আবহাওয়া ও মাটির ডেটা মিলে সঠিক সেচের পানি নির্ণয় করে' : isHi ? 'मौसम और मिट्टी से सटीक पानी तय होता है' : 'Calculates farm water dosage' },
     { num: '4', title: isBn ? '4. পানির মান (Water)' : isHi ? '4. जल गुणवत्ता (Water)' : '4. Water Analytics', desc: isBn ? 'সেচের পানির TDS ও pH নিরীক্ষা করে' : isHi ? 'सिंचाई के पानी के pH और TDS की जांच' : 'Verifies water TDS & line flush' },
     { num: '5', title: isBn ? '5. ফলন পূর্বাভাস (Yield)' : isHi ? '5. उपज (Yield)' : '5. Yield Prediction', desc: isBn ? 'মাটির NPK ও স্থান যুক্ত হয়ে ফলন গণনা করে' : isHi ? 'मिट्टी और स्थान से पैदावार का सटीक अनुमान' : 'Auto-pulls NPK for yield forecast' },
-    { num: '6', title: isBn ? '6. রোগ নির্ণয় (Disease)' : isHi ? '6. रोग निदान (Disease)' : '6. Disease Diagnostics', desc: isBn ? 'আবহাওয়া ও মাটির তথ্যের সাহায্যে নির্ভুল রোগ চিকিৎসা দেয়' : isHi ? 'मौसम और मिट्टी के साथ फसलों का सटीक इलाज' : 'Diagnoses crop pests with full context' },
   ];
 
   return (
@@ -1011,9 +1023,8 @@ export default function LandingPage() {
                 {[
                   { label: t.footer.cols[0].links[0], to: '/crop-recommendation' },
                   { label: t.footer.cols[0].links[1], to: '/soil-analysis' },
-                  { label: t.footer.cols[0].links[2], to: '/disease-detection' },
-                  { label: t.footer.cols[0].links[3], to: '/irrigation' },
-                  { label: t.footer.cols[0].links[4], to: '/weather' },
+                  { label: t.footer.cols[0].links[2], to: '/irrigation' },
+                  { label: t.footer.cols[0].links[3], to: '/weather' },
                 ].map(({ label, to }) => (
                   <Link key={label} to={to} className="ag-footer-link">{label}</Link>
                 ))}

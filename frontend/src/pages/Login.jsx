@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom'; // ✅ Add useNavigate
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
+import AuthLanguageBar from '../components/auth/AuthLanguageBar';
 import { Eye, EyeOff, Sprout, Mail, Lock } from 'lucide-react';
 import { ButtonLoader } from '../components/common/Loader';
 
 const Login = () => {
-  const { login, isAuthenticated } = useAuth();
+  const { login, isAuthenticated, user } = useAuth();
+  const { language } = useLanguage();
+  const tr = (bn, hi, en) => (language === 'bn' ? bn : language === 'hi' ? hi : en);
   const navigate = useNavigate(); // ✅ Add this line
   const [formData, setFormData] = useState({
     email: '',
@@ -17,7 +21,7 @@ const Login = () => {
 
   // Redirect if already authenticated
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={user?.profileCompleted === false ? '/profile?onboarding=1' : '/dashboard'} replace />;
   }
 
   const handleChange = (e) => {
@@ -37,10 +41,11 @@ const Login = () => {
 
   const validateForm = () => {
     const newErrors = {};
-    if (!formData.email) {
+    const emailTrimmed = formData.email.trim();
+    if (!emailTrimmed) {
       newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Email is invalid';
+    } else if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(emailTrimmed)) {
+      newErrors.email = 'Please enter a valid email address (e.g. name@domain.com)';
     }
     if (!formData.password) {
       newErrors.password = 'Password is required';
@@ -58,9 +63,11 @@ const Login = () => {
     }
     setLoading(true);
     try {
-      const result = await login(formData.email, formData.password); // ✅ Get result
-      if (result.success) { // ✅ Check if login was successful
-        navigate('/dashboard'); // ✅ Navigate on success
+      const result = await login(formData.email.trim().toLowerCase(), formData.password);
+      if (result.success) {
+        navigate('/dashboard');
+      } else if (result.error) {
+        setErrors(prev => ({ ...prev, server: result.error }));
       }
     } catch (error) {
       console.error('Login error:', error);
@@ -72,22 +79,28 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center p-4">
       <div className="max-w-md w-full">
+        <AuthLanguageBar />
         {/* Logo and Title */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-primary-600 rounded-full mb-4">
             <Sprout className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-3xl font-bold text-gray-800 mb-2">
-            Welcome Back
+            {tr('স্বাগতম', 'वापसी पर स्वागत है', 'Welcome Back')}
           </h1>
           <p className="text-gray-600">
-            Sign in to access your urban farm dashboard
+            {tr('আপনার খামার ড্যাশবোর্ডে সাইন ইন করুন', 'अपने कृषि डैशबोर्ड में साइन इन करें', 'Sign in to access your urban farm dashboard')}
           </p>
         </div>
 
         {/* Login Form */}
         <div className="bg-white rounded-lg shadow-xl p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
+            {errors.server && (
+              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                {errors.server}
+              </div>
+            )}
             {/* Email Field */}
             <div>
               <label htmlFor="email" className="label">
@@ -181,14 +194,6 @@ const Login = () => {
               {loading ? <ButtonLoader text="Signing in..." /> : 'Sign In'}
             </button>
           </form>
-
-          {/* Demo Credentials */}
-          <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-            <p className="text-xs text-gray-600 text-center mb-2">Demo Credentials:</p>
-            <p className="text-xs text-gray-500 text-center">
-              Email: demo@urbanfarm.com | Password: demo123
-            </p>
-          </div>
 
           {/* Sign Up Link */}
           <div className="mt-6 text-center">

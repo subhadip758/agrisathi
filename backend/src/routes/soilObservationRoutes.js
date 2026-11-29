@@ -7,9 +7,11 @@ const express = require('express');
 const router = express.Router();
 const {
   analyzeSoilObservation,
+  analyzeSoilHealthCard,
   getSoilAnalysisHistory,
   getSoilAnalysisById,
-  getObservationOptions
+  getObservationOptions,
+  deleteSoilAnalysis
 } = require('../controllers/soilObservationController');
 const { protect } = require('../middleware/authMiddleware');
 
@@ -18,7 +20,9 @@ router.get('/observation-options', getObservationOptions);
 
 // Protected routes (require authentication)
 router.post('/analyze-observation', protect, analyzeSoilObservation);
+router.post('/analyze-shc', protect, analyzeSoilHealthCard);
 router.get('/history', protect, getSoilAnalysisHistory);
 router.get('/analysis/:id', protect, getSoilAnalysisById);
+router.delete('/:id', protect, deleteSoilAnalysis);
 
 module.exports = router;

@@ -19,7 +19,9 @@ const generateSchedule = async (req, res) => {
       'season'
     ];
 
-    const missingFields = requiredFields.filter(field => !inputData[field]);
+    const missingFields = requiredFields.filter(
+      field => inputData[field] === undefined || inputData[field] === null || inputData[field] === ''
+    );
     if (missingFields.length > 0) {
       return res.status(400).json({
         success: false,
@@ -115,17 +117,12 @@ const deactivateSchedule = async (req, res) => {
     const { id } = req.params;
     const userId = req.user?._id || req.user?.id || req.user || '650000000000000000000001';
 
-    // Remove from jsonFileStore safely
-    jsonFileStore.store.irrigationSchedules = jsonFileStore.store.irrigationSchedules.filter(
-      s => String(s._id) !== String(id)
-    );
-    jsonFileStore.saveStore();
+    await ruleBasedIrrigationService.deactivateSchedule(id, userId);
 
     res.status(200).json({
       success: true,
       message: 'Schedule deleted successfully'
     });
-
   } catch (error) {
     res.status(200).json({
       success: true,

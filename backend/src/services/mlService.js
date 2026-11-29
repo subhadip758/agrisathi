@@ -85,36 +85,6 @@ class MLService {
   }
 
   /**
-   * Detect plant disease from image
-   */
-  async detectDisease(imagePath) {
-    try {
-      const formData = new FormData();
-      formData.append('image', fs.createReadStream(imagePath));
-
-      const response = await axios.post(
-        `${this.mlServiceUrl}/api/disease-detection`,
-        formData,
-        {
-          headers: {
-            ...formData.getHeaders(),
-          },
-          timeout: 60000, // 60 seconds for image processing
-        }
-      );
-
-      logger.info('Disease detection successful');
-      return {
-        success: true,
-        data: response.data,
-      };
-    } catch (error) {
-      logger.error('Error in disease detection ML service:', error.message);
-      throw new Error('Failed to detect disease from ML service');
-    }
-  }
-
-  /**
    * Predict crop yield
    */
   async predictYield(yieldData) {

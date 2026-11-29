@@ -1,7 +1,8 @@
 import api from './api';
+import { getMlServiceUrl } from '../utils/serverConfig';
 
-// ML Service URL - make sure to add this to your .env file
-const ML_SERVICE_URL = process.env.REACT_APP_ML_SERVICE_URL || 'http://localhost:8000';
+// ML Service URL - dynamically resolves localhost on web and PC/host IP inside Android APK
+const ML_SERVICE_URL = getMlServiceUrl();
 
 const irrigationService = {
   /**

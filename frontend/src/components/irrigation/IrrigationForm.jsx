@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import irrigationService from '../../services/irrigationService';
+import dataBridgeService from '../../services/dataBridgeService';
 import { useLanguage } from '../../context/LanguageContext';
 import irrigationTranslations from '../../i18n/irrigation';
 
@@ -58,6 +59,29 @@ const IrrigationForm = ({ onScheduleReceived, onMLPredictionReceived, onMLRecomm
 
   useEffect(() => {
     detectLocation();
+    (async () => {
+      try {
+        const wx = await dataBridgeService.getAutoLocationAndWeather();
+        const soil = dataBridgeService.getLatestSoilData();
+        const soilStr = String(soil.soilType || wx.profileSoilType || '').toLowerCase();
+        const matchedSoil = soilStr.includes('sand') ? 'sandy' : soilStr.includes('clay') ? 'clay' : 'loamy';
+        const profCrop = String(wx.profileCrop || '').toLowerCase();
+        const matchedCrop = cropTypes.find((c) => profCrop.includes(c)) || 'rice';
+        const irrType = String(wx.profileIrrigationType || '').toLowerCase().includes('sprinkler') ? 'sprinkler' : 'drip';
+        setFormData((prev) => ({
+          ...prev,
+          cropType: matchedCrop,
+          soilType: matchedSoil,
+          farmSize: wx.landSize ? String(wx.landSize) : prev.farmSize,
+          temperature: wx.temperature != null ? String(Math.round(wx.temperature)) : prev.temperature,
+          humidity: wx.humidity != null ? String(Math.round(wx.humidity)) : prev.humidity,
+          rainfall: wx.rainfall != null ? String(wx.rainfall) : prev.rainfall,
+          soilMoisture: wx.currentSoilMoisture != null ? String(wx.currentSoilMoisture) : prev.soilMoisture,
+          irrigationSystem: irrType,
+        }));
+      } catch (_) {}
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const cropTypes = [

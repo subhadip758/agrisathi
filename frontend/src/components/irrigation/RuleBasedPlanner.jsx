@@ -6,6 +6,7 @@ import { CheckCircle, XCircle } from 'lucide-react';
 import ruleBasedIrrigationService from '../../services/ruleBasedIrrigationService';
 import { useLanguage } from '../../context/LanguageContext';
 import irrigationTranslations from '../../i18n/irrigation';
+import { saveFarmerSectionInput } from '../../utils/farmerContextStore';
 
 const RuleBasedPlanner = () => {
   const { language } = useLanguage();
@@ -25,6 +26,11 @@ const RuleBasedPlanner = () => {
       const response = await ruleBasedIrrigationService.generateSchedule(formData);
       if (response.success) {
         setSchedule(response.data);
+        const createdItem = response.data?.schedule || response.data;
+        if (createdItem) {
+          saveFarmerSectionInput('irrigation', createdItem);
+        }
+        window.dispatchEvent(new CustomEvent('agrisathi_irrigation_updated'));
         setSuccess(t.successMsg);
         setTimeout(() => setSuccess(null), 5000);
       } else {
@@ -40,22 +46,7 @@ const RuleBasedPlanner = () => {
   const handleSaveSchedule = async () => {
     try {
       if (schedule) {
-        const rawHistory = localStorage.getItem('agrisathi_irrigation_history');
-        let list = [];
-        if (rawHistory) {
-          try { list = JSON.parse(rawHistory); } catch (_) {}
-        }
-        if (!Array.isArray(list)) list = [];
-        const newItem = {
-          _id: schedule._id || `irrig_${Date.now()}`,
-          farmDetails: schedule.farmDetails || { cropType: schedule.cropType || 'Wheat', areaSize: 1, irrigationMethod: 'Drip' },
-          irrigationSchedule: schedule.irrigationSchedule || schedule,
-          waterRequirement: schedule.waterRequirement || { totalWaterLiters: 1500 },
-          createdAt: new Date().toISOString()
-        };
-        list = [newItem, ...list.filter(i => String(i._id) !== String(newItem._id))];
-        localStorage.setItem('agrisathi_irrigation_history', JSON.stringify(list));
-        window.dispatchEvent(new CustomEvent('agrisathi_irrigation_updated', { detail: list }));
+        window.dispatchEvent(new CustomEvent('agrisathi_irrigation_updated'));
       }
       setSuccess(t.saveSuccess);
       setTimeout(() => setSuccess(null), 5000);

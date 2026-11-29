@@ -13,12 +13,20 @@ const soilAnalysisSchema = new mongoose.Schema({
     index: true
   },
   
+  analysisId: {
+    type: String,
+    index: true
+  },
+
   analysisType: {
     type: String,
     enum: ['observation-based', 'lab-based'],
     required: true,
     default: 'observation-based'
   },
+
+  rawObservations: mongoose.Schema.Types.Mixed,
+  crossPageContext: mongoose.Schema.Types.Mixed,
   
   // Farmer observations (for observation-based analysis)
   observations: {

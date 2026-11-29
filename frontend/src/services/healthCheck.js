@@ -2,7 +2,9 @@
 // Pings backend — if it fails, frontend switches to offline mode.
 // No MongoDB, no auth — just a simple HTTP ping.
 
-const BACKEND_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+import { getBackendRootUrl } from '../utils/serverConfig';
+
+const BACKEND_URL = getBackendRootUrl() || 'http://localhost:5180';
 const TIMEOUT_MS = 4000;
 const RETRY_INTERVAL_MS = 30000; // recheck every 30s
 

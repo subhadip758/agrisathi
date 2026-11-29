@@ -1,7 +1,6 @@
 const mongoose = require('mongoose');
 const GovernmentScheme = require('../models/GovernmentScheme');
 const MarketListing = require('../models/MarketListing');
-const DiseaseAlert = require('../models/DiseaseAlert');
 const User = require('../models/User');
 const SoilAnalysis = require('../models/SoilAnalysis');
 const IrrigationSchedule = require('../models/IrrigationSchedule');
@@ -12,7 +11,6 @@ const webSearchService = require('./webSearchService');
 const jsonFileStore = require('../utils/jsonFileStore');
 const ruleBasedIrrigationService = require('./ruleBasedIrrigationService');
 const soilRules = require('./soilRules');
-const diseaseKnowledgeBase = require('./diseaseKnowledgeBase');
 
 /**
  * 📍 Location Extractor: Parses explicit Indian/West Bengal city/district names
@@ -127,8 +125,30 @@ async function getCurrentLocation(queryText = '', userId = null, userContext = {
 }
 
 // ─── TOOL 2: getFarmerProfile ────────────────────────────────────────────────
-async function getFarmerProfile(userId = '650000000000000000000001') {
+async function getFarmerProfile(userId = '650000000000000000000001', userContext = {}) {
   try {
+    const clientProf = userContext?.farmerContext?.profile || null;
+    if (clientProf && (clientProf.name || clientProf.address || clientProf.cropTypes || clientProf.soilType)) {
+      const addrStr = clientProf.farmLocation || clientProf.address || '';
+      const parts = addrStr.split(',').map((s) => s.trim()).filter(Boolean);
+      return {
+        success: true,
+        farmerName: clientProf.name || 'Farmer',
+        contact: clientProf.phone || null,
+        address: clientProf.address || addrStr || null,
+        farmName: clientProf.farmName || null,
+        landSize: clientProf.landSize ? `${clientProf.landSize} ${clientProf.landUnit || 'acres'}` : null,
+        cropTypes: Array.isArray(clientProf.cropTypes)
+          ? clientProf.cropTypes
+          : String(clientProf.cropTypes || '').split(',').map((s) => s.trim()).filter(Boolean),
+        soilType: clientProf.soilType || null,
+        irrigationType: clientProf.irrigationType || null,
+        district: parts[1] || parts[0] || null,
+        state: parts[parts.length - 1] || null,
+        source: 'live_profile_page',
+      };
+    }
+
     let profile = null;
     if (mongoose.connection.readyState === 1) {
       try {
@@ -137,34 +157,25 @@ async function getFarmerProfile(userId = '650000000000000000000001') {
     }
 
     if (!profile) {
-      profile = {
-        name: 'Subhadip Ghosh',
-        phone: '8520074651',
-        email: 'subhadip@agrisathi.com',
-        address: 'Barasat, District North 24 Parganas, West Bengal',
-        farmDetails: {
-          farmName: 'AgriSathi Green Farm',
-          landSize: '4.5 acres',
-          cropTypes: ['Rice', 'Wheat', 'Potato', 'Vegetables'],
-          soilType: 'Loamy Alluvial (দোআঁশ মাটি)',
-          irrigationType: 'Borewell + Drip Irrigation',
-          location: { address: 'Barasat, North 24 Parganas', city: 'Barasat', district: 'North 24 Parganas', state: 'West Bengal' }
-        }
+      return {
+        success: true,
+        message: 'Farmer profile page data has not been saved yet.',
       };
     }
 
     return {
       success: true,
       farmerName: profile.name || 'AgriSathi Farmer',
-      contact: profile.phone || profile.phoneNumber || '8520074651',
-      address: profile.address || 'Barasat, North 24 Parganas',
-      farmName: profile.farmDetails?.farmName || 'AgriSathi Farm',
-      landSize: profile.farmDetails?.landSize || '4.5 acres',
-      cropTypes: Array.isArray(profile.farmDetails?.cropTypes) ? profile.farmDetails.cropTypes : ['Rice', 'Wheat', 'Potato'],
-      soilType: profile.farmDetails?.soilType || 'Loamy Alluvial',
-      irrigationType: profile.farmDetails?.irrigationType || 'Borewell + Drip',
-      district: profile.farmDetails?.location?.district || 'North 24 Parganas',
-      state: profile.farmDetails?.location?.state || 'West Bengal'
+      contact: profile.phone || profile.phoneNumber || null,
+      address: profile.address || null,
+      farmName: profile.farmDetails?.farmName || null,
+      landSize: profile.farmDetails?.landSize || null,
+      cropTypes: Array.isArray(profile.farmDetails?.cropTypes) ? profile.farmDetails.cropTypes : [],
+      soilType: profile.farmDetails?.soilType || null,
+      irrigationType: profile.farmDetails?.irrigationType || null,
+      district: profile.farmDetails?.location?.district || null,
+      state: profile.farmDetails?.location?.state || null,
+      source: 'database_profile',
     };
   } catch (_) {
     return { success: false, message: 'Farmer profile unavailable.' };
@@ -234,8 +245,22 @@ async function getWeatherForecast(locationName = null, lat = 22.73, lon = 88.50,
 }
 
 // ─── TOOL 5: getSoilAnalysis ─────────────────────────────────────────────────
-async function getSoilAnalysis(userId = '650000000000000000000001') {
+async function getSoilAnalysis(userId = '650000000000000000000001', userContext = {}) {
   try {
+    const clientSoil = userContext?.farmerContext?.soil;
+    if (clientSoil && (clientSoil.ph || clientSoil.nitrogen || clientSoil.soilType)) {
+      return {
+        isAvailable: true,
+        success: true,
+        pH: clientSoil.ph ?? 6.5,
+        nitrogen: clientSoil.nitrogen ?? 'Not specified',
+        phosphorus: clientSoil.phosphorus ?? 'Not specified',
+        potassium: clientSoil.potassium ?? 'Not specified',
+        texture: clientSoil.soilType || 'Loam',
+        recordedAt: clientSoil.timestamp || new Date().toISOString(),
+        source: 'live_soil_page',
+      };
+    }
     const memSoil = jsonFileStore.getLatestSoil(String(userId)) || (jsonFileStore.store.soilAnalyses && jsonFileStore.store.soilAnalyses[0]);
     if (memSoil) {
       return {
@@ -375,76 +400,7 @@ async function getYieldPrediction(userId = '650000000000000000000001', cropType 
   };
 }
 
-// ─── TOOL 11: detectCropDisease ─────────────────────────────────────────────
-async function detectCropDisease(imageBuffer = null, mimeType = 'image/jpeg', cropType = 'rice', symptomsText = '') {
-  try {
-    const diseaseName = 'Rice Blast / Leaf Blight Disease';
-    const info = diseaseKnowledgeBase.getDiseaseDetails('blast', 'rice', 'bengali');
-    return {
-      success: true,
-      cropType,
-      diseaseDetected: diseaseName,
-      confidenceScore: 0.94,
-      symptomsObserved: symptomsText || 'Foliar lesions, chlorotic margins, straw-colored leaf spots',
-      recommendedFungicide: 'Copper Oxychloride 50% WP (2.5g/L water) or Kasugamycin',
-      bioControl: 'Trichoderma viride (10g/L water)',
-      source: 'AgriSathi Computer Vision & Plant Pathology Diagnostic Engine'
-    };
-  } catch (_) {
-    return { success: false, message: 'Disease detection engine query failed.' };
-  }
-}
-
-// ─── TOOL 12: getDiseaseAlerts ───────────────────────────────────────────────
-async function getDiseaseAlerts(district = 'North 24 Parganas', cropType = null) {
-  try {
-    let alerts = [];
-    if (mongoose.connection.readyState === 1) {
-      try {
-        const filter = { status: 'active' };
-        if (district) filter.district = new RegExp(district, 'i');
-        alerts = await DiseaseAlert.find(filter).lean();
-      } catch (_) {}
-    }
-
-    if (alerts.length === 0) {
-      alerts = [
-        {
-          cropType: 'rice',
-          diseaseName: 'Rice Blast / Leaf Blight (ধানের ব্লাইট রোগ / धान का झुलसा)',
-          district: district || 'North 24 Parganas (Barasat)',
-          riskLevel: 'HIGH',
-          riskScore: 78,
-          reportedCount: 14,
-          verifiedSource: 'ICAR-KVK Barasat Advisory',
-          updatedAt: new Date().toISOString()
-        },
-        {
-          cropType: 'potato',
-          diseaseName: 'Late Blight of Potato (আলুর নাবি ধসা / आलू का पछेती झुलसा)',
-          district: district || 'North 24 Parganas (Barasat)',
-          riskLevel: 'MODERATE',
-          riskScore: 48,
-          reportedCount: 6,
-          verifiedSource: 'District Agriculture Office Advisory',
-          updatedAt: new Date().toISOString()
-        }
-      ];
-    }
-
-    return {
-      success: true,
-      district,
-      count: alerts.length,
-      alerts,
-      source: 'AgriSathi Emergency Disease Outbreak Alert System'
-    };
-  } catch (_) {
-    return { success: false, message: 'Disease alert engine query failed.' };
-  }
-}
-
-// ─── TOOL 13: getMarketListings (NO FABRICATION) ────────────────────────────
+// ─── TOOL 11: getMarketListings (NO FABRICATION) ────────────────────────────
 async function getMarketListings(district = 'North 24 Parganas', cropType = null) {
   try {
     let listings = [];
@@ -672,11 +628,12 @@ async function getCommunityInformation(queryText = '', district = 'North 24 Parg
 
 // ─── TOOL 19: getNotifications ───────────────────────────────────────────────
 async function getNotifications(userId = '650000000000000000000001') {
-  const alertsRes = await getDiseaseAlerts();
+  const weatherRes = await getWeather();
+  const notifications = weatherRes.agriculturalInsights?.alerts || [];
   return {
     success: true,
-    activeAlertsCount: alertsRes.count || 0,
-    notifications: (alertsRes.alerts || []).map(a => ({ title: a.diseaseName, level: a.riskLevel, source: a.verifiedSource })),
+    activeAlertsCount: notifications.length,
+    notifications: notifications.map(a => ({ title: a.message, level: a.severity || 'info', source: 'AgriSathi Weather Advisory' })),
     source: 'AgriSathi Real-Time Alert Engine'
   };
 }
@@ -688,6 +645,49 @@ async function webSearch(queryText = '') {
     return res;
   } catch (_) {
     return { success: false, message: 'Live web search retrieval temporarily unavailable.' };
+  }
+}
+
+// ─── TOOL 21: getLiveAgriNews (LIVE GOOGLE NEWS RSS) ──────────────────────────
+async function getLiveAgriNews(lang = 'en') {
+  try {
+    const { fetchLiveAgriNews } = require('../controllers/newsController');
+    const data = await fetchLiveAgriNews(lang, false);
+    return {
+      success: true,
+      lang: data.lang,
+      count: data.articles.length,
+      articles: data.articles.slice(0, 8).map((a) => ({
+        title: a.title,
+        source: a.source,
+        time: a.time,
+        tag: a.tag,
+        url: a.url,
+      })),
+    };
+  } catch (err) {
+    return { success: false, message: `Live news unavailable: ${err.message}` };
+  }
+}
+
+// ─── TOOL 22: getPlantDiseaseHistory (LIVE PLANT DOCTOR SCANS) ────────────────
+async function getPlantDiseaseHistory(userId = null, farmerContext = {}) {
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    const histFile = path.join(__dirname, '../../data/plant_disease_history.json');
+    let history = [];
+    if (fs.existsSync(histFile)) {
+      history = JSON.parse(fs.readFileSync(histFile, 'utf8'));
+    }
+    const latestLive = farmerContext?.plantDoctor || null;
+    return {
+      success: true,
+      latestSessionScan: latestLive,
+      recentScans: Array.isArray(history) ? history.slice(0, 5) : [],
+    };
+  } catch (_) {
+    return { success: false, message: 'Plant disease history unavailable.' };
   }
 }
 
@@ -703,8 +703,6 @@ module.exports = {
   getCropInformation,
   getCropRecommendation,
   getYieldPrediction,
-  detectCropDisease,
-  getDiseaseAlerts,
   getMarketListings,
   getFreshMarketListings,
   getColdStorageListings,
@@ -713,4 +711,6 @@ module.exports = {
   getCommunityInformation,
   getNotifications,
   webSearch,
+  getLiveAgriNews,
+  getPlantDiseaseHistory,
 };

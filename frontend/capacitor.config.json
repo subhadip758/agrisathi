@@ -1,0 +1,14 @@
+{
+  "appId": "com.agrisathi.app",
+  "appName": "AgriSathi",
+  "webDir": "build",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  }
+}

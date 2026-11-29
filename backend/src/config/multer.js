@@ -6,7 +6,6 @@ const fs = require('fs');
 const createUploadDirs = () => {
   const dirs = [
     './uploads',
-    './uploads/disease-images',
     './uploads/soil-images',
     './uploads/profile-images',
     './uploads/temp'
@@ -20,17 +19,6 @@ const createUploadDirs = () => {
 };
 
 createUploadDirs();
-
-// Storage configuration for disease images
-const diseaseStorage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, './uploads/disease-images');
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1E9)}`;
-    cb(null, `disease-${uniqueSuffix}${path.extname(file.originalname)}`);
-  }
-});
 
 // Storage configuration for soil images
 const soilStorage = multer.diskStorage({
@@ -73,12 +61,6 @@ const limits = {
 };
 
 // Multer configurations for different upload types
-const uploadDiseaseImage = multer({
-  storage: diseaseStorage,
-  fileFilter: imageFileFilter,
-  limits: limits
-}).single('image');
-
 const uploadSoilImage = multer({
   storage: soilStorage,
   fileFilter: imageFileFilter,
@@ -92,12 +74,6 @@ const uploadProfileImage = multer({
     fileSize: 2 * 1024 * 1024 // 2MB for profile images
   }
 }).single('profileImage');
-
-const uploadMultipleImages = multer({
-  storage: diseaseStorage,
-  fileFilter: imageFileFilter,
-  limits: limits
-}).array('images', 5); // Max 5 images
 
 // Middleware wrapper for better error handling
 const handleMulterError = (uploadFunction) => {
@@ -154,9 +130,7 @@ const deleteFile = (filePath) => {
 };
 
 module.exports = {
-  uploadDiseaseImage: handleMulterError(uploadDiseaseImage),
   uploadSoilImage: handleMulterError(uploadSoilImage),
   uploadProfileImage: handleMulterError(uploadProfileImage),
-  uploadMultipleImages: handleMulterError(uploadMultipleImages),
   deleteFile
 };
