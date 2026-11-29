@@ -13,6 +13,10 @@ get_engine()
 
 
 @spaces.GPU
+def gpu_warmup():
+    return "ZeroGPU Ready"
+
+
 def api_health():
     engine = get_engine()
     db = SessionLocal()
@@ -69,9 +73,19 @@ def api_kb_diseases(crop_slug: str, lang: str = "en", state: str = ""):
         db.close()
 
 
+def _safe_ctx(context_json: str):
+    if not context_json or not str(context_json).strip():
+        return None
+    try:
+        parsed = json.loads(context_json)
+        return parsed if isinstance(parsed, dict) else None
+    except Exception:
+        return None
+
+
 def api_diagnose(image_b64: str, lang: str = "en", context_json: str = ""):
     img_bytes = base64.b64decode(image_b64)
-    ctx = json.loads(context_json) if context_json and context_json.strip() else None
+    ctx = _safe_ctx(context_json)
     engine = get_engine()
     db = SessionLocal()
     try:
@@ -87,7 +101,7 @@ def api_diagnose_multi_view(closeup_b64: str, whole_b64: str = "", underside_b64
         views.append(("whole_plant", base64.b64decode(whole_b64)))
     if underside_b64:
         views.append(("leaf_underside", base64.b64decode(underside_b64)))
-    ctx = json.loads(context_json) if context_json and context_json.strip() else None
+    ctx = _safe_ctx(context_json)
     engine = get_engine()
     db = SessionLocal()
     try:
@@ -148,6 +162,8 @@ with gr.Blocks(title="AgriSathi PlantGuard ML Service") as demo:
     out = gr.Textbox(label="API Response")
     health_btn = gr.Button("Check ML Health")
     health_btn.click(fn=api_health, inputs=[], outputs=out, api_name="health")
+    gpu_btn = gr.Button(visible=False)
+    gpu_btn.click(fn=gpu_warmup, inputs=[], outputs=out)
 
     # Hidden API endpoints for backend integration
     lang_in = gr.Textbox(value="en", visible=False)
