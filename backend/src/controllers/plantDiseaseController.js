@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const DiseaseFeedback = require('../models/DiseaseFeedback');
 const ApprovedDatasetSample = require('../models/ApprovedDatasetSample');
 const PlantImage = require('../models/PlantImage');
+const DiseaseScan = require('../models/DiseaseScan');
 const {
   computeSha256,
   saveUploadedPlantImage,
@@ -32,6 +33,12 @@ function ensureHistoryStore() {
   }
 }
 
+function pickStr(val) {
+  if (!val) return null;
+  if (typeof val === 'object') return val.en || val.hi || val.bn || Object.values(val)[0] || null;
+  return String(val);
+}
+
 function appendHistory(entry) {
   try {
     ensureHistoryStore();
@@ -40,6 +47,22 @@ function appendHistory(entry) {
     fs.writeFileSync(HISTORY_FILE, JSON.stringify(list.slice(0, 200), null, 2), 'utf8');
   } catch (err) {
     // Non-fatal logging error
+  }
+  if (mongoose.connection.readyState === 1 && entry?.request_id) {
+    DiseaseScan.create({
+      user: mongoose.Types.ObjectId.isValid(String(entry.user_id)) ? entry.user_id : null,
+      requestId: String(entry.request_id),
+      imageSha256: entry.image_sha256 || null,
+      cropSlug: entry.crop_slug || null,
+      cropName: pickStr(entry.crop_name),
+      diseaseSlug: entry.disease_slug || null,
+      diseaseName: pickStr(entry.disease_name),
+      pipelineOutcome: entry.pipeline_outcome || 'UNKNOWN',
+      confidence: entry.confidence ?? null,
+      source: entry.source || 'plant_doctor',
+      modelVersion: entry.model_version || 'plantguard-v1',
+      learnedFromFeedback: Boolean(entry.learned_from_feedback),
+    }).catch(() => {});
   }
 }
 
@@ -319,10 +342,31 @@ exports.proxyJsonPost = (mlPath) => async (req, res) => {
 
 exports.appendHistory = appendHistory;
 
-exports.getHistory = (req, res) => {
+exports.getHistory = async (req, res) => {
+  const uid = req.user?._id || req.user?.id ? String(req.user._id || req.user.id) : null;
+  if (mongoose.connection.readyState === 1 && uid) {
+    try {
+      const docs = await DiseaseScan.find({ user: uid }).sort({ createdAt: -1 }).limit(100).lean();
+      if (docs.length > 0) {
+        return res.status(200).json({
+          history: docs.map((d) => ({
+            request_id: d.requestId,
+            user_id: String(d.user),
+            pipeline_outcome: d.pipelineOutcome,
+            crop_slug: d.cropSlug,
+            crop_name: d.cropName,
+            disease_slug: d.diseaseSlug,
+            disease_name: d.diseaseName,
+            confidence: d.confidence,
+            source: d.source,
+            created_at: d.createdAt,
+          })),
+        });
+      }
+    } catch (_) {}
+  }
   ensureHistoryStore();
   const list = JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8'));
-  const uid = req.user?._id || req.user?.id ? String(req.user._id || req.user.id) : null;
   const filtered = uid ? list.filter((item) => String(item.user_id) === uid) : [];
   res.status(200).json({ history: filtered });
 };

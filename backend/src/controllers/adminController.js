@@ -7,6 +7,7 @@ const MarketFeedback = require('../models/MarketFeedback');
 const CommunityReport = require('../models/CommunityReport');
 const ChatHistory = require('../models/ChatHistory');
 const DiseaseFeedback = require('../models/DiseaseFeedback');
+const DiseaseScan = require('../models/DiseaseScan');
 const PlatformConfig = require('../models/PlatformConfig');
 const PlatformFeedback = require('../models/PlatformFeedback');
 const TargetedAlert = require('../models/TargetedAlert');
@@ -204,6 +205,7 @@ exports.getAdminStats = async (req, res) => {
       pendingFeedback,
       totalPlatformFeedback,
       openComplaints,
+      totalScans,
     ] = await Promise.all([
       User.countDocuments({ role: { $ne: 'admin' } }),
       User.countDocuments({ role: { $ne: 'admin' }, isActive: { $ne: false } }),
@@ -215,6 +217,7 @@ exports.getAdminStats = async (req, res) => {
       DiseaseFeedback.countDocuments({ reviewStatus: 'pending_review' }),
       PlatformFeedback.countDocuments({ type: 'dashboard_feedback' }),
       PlatformFeedback.countDocuments({ type: { $in: ['helpdesk_complaint', 'helpdesk_officer_inquiry'] }, status: 'open' }),
+      DiseaseScan.countDocuments(),
     ]);
 
     res.json({
@@ -230,6 +233,7 @@ exports.getAdminStats = async (req, res) => {
         pendingFeedback,
         totalPlatformFeedback,
         openComplaints,
+        totalScans,
       },
     });
   } catch (error) {
@@ -512,6 +516,19 @@ exports.createAdmin = async (req, res) => {
     res.status(201).json({ success: true, admin: obj });
   } catch (error) {
     res.status(400).json({ success: false, error: error.message });
+  }
+};
+
+exports.getDiseaseScans = async (req, res) => {
+  try {
+    const scans = await DiseaseScan.find()
+      .populate('user', 'name email')
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+    res.json({ success: true, scans });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
   }
 };
 

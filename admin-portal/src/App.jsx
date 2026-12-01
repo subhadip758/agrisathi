@@ -110,6 +110,7 @@ export default function App() {
   const [selectedUserModal, setSelectedUserModal] = useState(null);
   const [schemeForm, setSchemeForm] = useState({ schemeName: '', department: '', governmentLevel: 'central', state: 'All', description: '', benefit: '', officialPortalUrl: '' });
   const [datasetInfo, setDatasetInfo] = useState({ total: 0, trainCount: 0, valCount: 0, classCount: 0, classes: [], samples: [] });
+  const [recentScans, setRecentScans] = useState([]);
 
   const [config, setConfig] = useState({
     announcement: { enabled: false, title: '', message: '', severity: 'info' },
@@ -159,6 +160,7 @@ export default function App() {
       adminFetch('/targeted-alerts'),
       adminFetch('/admins'),
       adminFetch('/dataset'),
+      adminFetch('/scans'),
     ]);
 
     const authErr = results.find(
@@ -170,7 +172,7 @@ export default function App() {
       return;
     }
 
-    const [statsR, usersR, fbSumR, fbQR, pfR, cfgR, rulesR, listR, schR, trendsR, alertsR, adminsR, datasetR] = results;
+    const [statsR, usersR, fbSumR, fbQR, pfR, cfgR, rulesR, listR, schR, trendsR, alertsR, adminsR, datasetR, scansR] = results;
     if (statsR.status === 'fulfilled' && statsR.value?.stats) setStats(statsR.value.stats);
     if (usersR.status === 'fulfilled' && Array.isArray(usersR.value?.users)) setUsers(usersR.value.users);
     if (fbSumR.status === 'fulfilled' && fbSumR.value?.summary) setFeedbackSummary(fbSumR.value.summary);
@@ -184,6 +186,7 @@ export default function App() {
     if (alertsR.status === 'fulfilled' && Array.isArray(alertsR.value?.alerts)) setTargetedAlerts(alertsR.value.alerts);
     if (adminsR.status === 'fulfilled' && Array.isArray(adminsR.value?.admins)) setAdminsList(adminsR.value.admins);
     if (datasetR?.status === 'fulfilled' && datasetR.value?.status === 'success') setDatasetInfo(datasetR.value);
+    if (scansR?.status === 'fulfilled' && Array.isArray(scansR.value?.scans)) setRecentScans(scansR.value.scans);
 
     const firstErr = results.find((r) => r.status === 'rejected');
     if (firstErr) {
@@ -1071,6 +1074,50 @@ export default function App() {
                 </div>
               )}
             </div>
+
+            {/* Recent Disease Scans from Plant Doctor & Chatbot */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-black text-cyan-300 uppercase tracking-wider">
+                    Recent Disease Scans ({recentScans.length})
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    All crop &amp; disease detections performed by farmers across Plant Doctor and Chatbot.
+                  </p>
+                </div>
+              </div>
+              {recentScans.length === 0 ? (
+                <div className="text-xs text-slate-400">No disease scans recorded yet.</div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs text-left">
+                    <thead className="text-slate-400 border-b border-slate-800">
+                      <tr>
+                        <th className="py-2 pr-3">Farmer</th>
+                        <th className="py-2 pr-3">Crop</th>
+                        <th className="py-2 pr-3">Detected Disease / Outcome</th>
+                        <th className="py-2 pr-3">Confidence</th>
+                        <th className="py-2 pr-3">Source</th>
+                        <th className="py-2">Time</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60">
+                      {recentScans.slice(0, 50).map((sc) => (
+                        <tr key={sc._id || sc.requestId}>
+                          <td className="py-2 pr-3 text-slate-200">{sc.user?.name || sc.user?.email || 'Farmer'}</td>
+                          <td className="py-2 pr-3 font-semibold text-emerald-300 capitalize">{sc.cropName || sc.cropSlug || '-'}</td>
+                          <td className="py-2 pr-3 text-amber-200">{sc.diseaseName || sc.diseaseSlug || sc.pipelineOutcome}</td>
+                          <td className="py-2 pr-3">{sc.confidence != null ? `${(Number(sc.confidence) * 100).toFixed(1)}%` : '-'}</td>
+                          <td className="py-2 pr-3 text-cyan-300">{sc.learnedFromFeedback ? 'Learned Model' : sc.source}</td>
+                          <td className="py-2 text-slate-400">{sc.createdAt ? new Date(sc.createdAt).toLocaleString() : '-'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -1117,6 +1164,50 @@ export default function App() {
                     <div className="text-[11px] text-slate-500">{new Date(mf.createdAt).toLocaleString()}</div>
                   </div>
                 ))
+              )}
+            </div>
+
+            {/* Recent Disease Scans from Plant Doctor & Chatbot */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-black text-cyan-300 uppercase tracking-wider">
+                    Recent Disease Scans ({recentScans.length})
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    All crop &amp; disease detections performed by farmers across Plant Doctor and Chatbot.
+                  </p>
+                </div>
+              </div>
+              {recentScans.length === 0 ? (
+                <div className="text-xs text-slate-400">No disease scans recorded yet.</div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs text-left">
+                    <thead className="text-slate-400 border-b border-slate-800">
+                      <tr>
+                        <th className="py-2 pr-3">Farmer</th>
+                        <th className="py-2 pr-3">Crop</th>
+                        <th className="py-2 pr-3">Detected Disease / Outcome</th>
+                        <th className="py-2 pr-3">Confidence</th>
+                        <th className="py-2 pr-3">Source</th>
+                        <th className="py-2">Time</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60">
+                      {recentScans.slice(0, 50).map((sc) => (
+                        <tr key={sc._id || sc.requestId}>
+                          <td className="py-2 pr-3 text-slate-200">{sc.user?.name || sc.user?.email || 'Farmer'}</td>
+                          <td className="py-2 pr-3 font-semibold text-emerald-300 capitalize">{sc.cropName || sc.cropSlug || '-'}</td>
+                          <td className="py-2 pr-3 text-amber-200">{sc.diseaseName || sc.diseaseSlug || sc.pipelineOutcome}</td>
+                          <td className="py-2 pr-3">{sc.confidence != null ? `${(Number(sc.confidence) * 100).toFixed(1)}%` : '-'}</td>
+                          <td className="py-2 pr-3 text-cyan-300">{sc.learnedFromFeedback ? 'Learned Model' : sc.source}</td>
+                          <td className="py-2 text-slate-400">{sc.createdAt ? new Date(sc.createdAt).toLocaleString() : '-'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </div>
           </div>

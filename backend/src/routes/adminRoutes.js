@@ -58,6 +58,7 @@ router.patch('/feedback/:feedbackId/review', plantDiseaseController.reviewFeedba
 router.get('/feedback/export-training', plantDiseaseController.exportVerifiedTrainingData);
 router.get('/dataset', plantDiseaseController.getApprovedDataset);
 router.get('/dataset/image/:sampleId', plantDiseaseController.getApprovedDatasetImage);
+router.get('/scans', adminController.getDiseaseScans);
 
 router.get('/platform-feedbacks', adminController.getPlatformFeedbacks);
 router.patch('/platform-feedbacks/:id', adminController.updatePlatformFeedbackStatus);
