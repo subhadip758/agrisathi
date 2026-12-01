@@ -103,6 +103,59 @@ function extractRequiredCropHint(contextJsonRaw) {
   }
 }
 
+function buildFullInstructionSheet({ cropLabel, diseaseLabel, explanation, organicText, chemicalText }) {
+  return {
+    headings: {
+      A: 'A. Diagnosis & Symptoms',
+      B: 'B. Organic & Cultural Treatment',
+      C: 'C. Chemical Dosage',
+      D: 'D. Application Method',
+      F: 'F. Harvest & Monitoring',
+    },
+    A_diagnosis: {
+      crop: cropLabel,
+      disease_identified: diseaseLabel,
+      early_symptoms: explanation || `Symptoms consistent with ${diseaseLabel} on ${cropLabel}.`,
+      advanced_symptoms: 'Spread of lesions, leaf yellowing, or tissue necrosis if untreated.',
+      transmission: 'Wind-borne spores, rain splash, or infected plant debris.',
+      favourable_conditions: 'High humidity, warm temperatures, and poor air circulation.',
+      differential_diagnosis_notes: 'Confirm with local Krishi Vigyan Kendra if symptoms persist.',
+    },
+    B_treatment: {
+      organic_options: organicText
+        ? [{ title: 'Organic / Cultural Control', details: organicText }]
+        : [{ title: 'Field Sanitation', details: `Remove and destroy heavily infected ${cropLabel} leaves; avoid overhead irrigation.` }],
+      biological_options: [
+        { title: 'Bio-Control', details: 'Apply Trichoderma viride or Pseudomonas fluorescens as foliar/soil drench per label.' },
+      ],
+      chemical_availability_status: chemicalText ? 'Advisory available' : 'Consult local agri-officer for registered product',
+      preventive_alternatives: [
+        'Use disease-free certified seeds and resistant varieties.',
+        'Maintain proper plant spacing for airflow and avoid evening watering.',
+      ],
+    },
+    C_dosage: chemicalText
+      ? [{
+          product: 'Recommended Treatment',
+          active_ingredient: chemicalText,
+          exact_verified_dosage: 'Follow CIB&RC / product label',
+          water_quantity: 'As per sprayer calibration',
+          area_covered: 'Affected crop area',
+          calculation_example: 'Mix strictly according to manufacturer instructions.',
+        }]
+      : [],
+    D_application: [],
+    E_safety: [],
+    F_harvest_and_monitoring: {
+      chemical_waiting_periods: [],
+      symptoms_to_monitor: 'Watch new leaves for fresh spots or wilting over the next 5–7 days.',
+      when_to_reassess: 'Re-scan after 7 days using Follow-up Comparison.',
+      when_to_contact_expert: 'Contact local Krishi Vigyan Kendra if >25% of the crop is affected.',
+    },
+    regional_advisories: [],
+  };
+}
+
 function buildLearnedPlantGuardResponse(learned, imageSha256, lang = 'en') {
   const isHealthy = String(learned.diseaseSlug || learned.diseaseLabel || '').toLowerCase().includes('healthy');
   const outcome = isHealthy ? 'HEALTHY_PLANT' : 'DISEASE_DIAGNOSED';
@@ -139,18 +192,13 @@ function buildLearnedPlantGuardResponse(learned, imageSha256, lang = 'en') {
     },
     instruction_sheet: isHealthy
       ? null
-      : {
-          disease_name: diseaseLabel,
-          crop_name: cropLabel,
-          immediate_actions: [
-            `Isolate affected ${cropLabel} leaves showing ${diseaseLabel} symptoms.`,
-            'Avoid overhead watering during evening hours and improve airflow.',
-          ],
-          preventive_measures: [
-            'Monitor nearby plants daily and remove severely infected foliage.',
-            'Consult local Krishi Vigyan Kendra for crop-specific registered treatment.',
-          ],
-        },
+      : buildFullInstructionSheet({
+          cropLabel,
+          diseaseLabel,
+          explanation: `Admin-verified diagnosis: ${diseaseLabel} on ${cropLabel}.`,
+          organicText: `Remove infected ${cropLabel} leaves showing ${diseaseLabel} symptoms and improve airflow.`,
+          chemicalText: 'Consult local Krishi Vigyan Kendra for crop-specific registered treatment.',
+        }),
     references: [],
   };
 }
@@ -246,19 +294,15 @@ Respond strictly in valid JSON (no markdown fences) with this exact structure in
           is_ambiguous: false,
           alternatives: [],
         } : null,
-        instruction_sheet: isPlant && !isHealthy ? {
-          A_diagnosis: {
-            crop: cropLabel,
-            disease_identified: diseaseLabel,
-            early_symptoms: parsed.explanation || '',
-          },
-          B_organic_cultural_management: {
-            cultural_practices: parsed.organic_treatment ? [parsed.organic_treatment] : [],
-          },
-          C_chemical_management: {
-            registered_chemicals: parsed.chemical_treatment ? [{ active_ingredient: parsed.chemical_treatment }] : [],
-          },
-        } : null,
+        instruction_sheet: isPlant && !isHealthy
+          ? buildFullInstructionSheet({
+              cropLabel,
+              diseaseLabel,
+              explanation: parsed.explanation || '',
+              organicText: parsed.organic_treatment || '',
+              chemicalText: parsed.chemical_treatment || '',
+            })
+          : null,
         references: [],
       };
     } catch (_) {
