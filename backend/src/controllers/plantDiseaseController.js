@@ -248,11 +248,16 @@ Respond strictly in valid JSON (no markdown fences) with this exact structure in
         } : null,
         instruction_sheet: isPlant && !isHealthy ? {
           A_diagnosis: {
+            crop: cropLabel,
             disease_identified: diseaseLabel,
-            visual_symptoms: parsed.explanation || '',
+            early_symptoms: parsed.explanation || '',
           },
-          B_organic_cultural_management: parsed.organic_treatment ? [parsed.organic_treatment] : [],
-          C_chemical_management: parsed.chemical_treatment ? [parsed.chemical_treatment] : [],
+          B_organic_cultural_management: {
+            cultural_practices: parsed.organic_treatment ? [parsed.organic_treatment] : [],
+          },
+          C_chemical_management: {
+            registered_chemicals: parsed.chemical_treatment ? [{ active_ingredient: parsed.chemical_treatment }] : [],
+          },
         } : null,
         references: [],
       };

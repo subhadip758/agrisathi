@@ -41,6 +41,7 @@ const TOXICITY_BADGE = {
 export default function PlantDiseaseDetection() {
   const { language } = useLanguage();
   const txt = plantDiseaseText[language] || plantDiseaseText.en;
+  const txtVal = (v) => (v && typeof v === 'object' ? (v[language] || v.en || Object.values(v)[0] || '') : v);
   const prevLangRef = useRef(language);
 
   const [mode, setMode] = useState('single'); // single | multi | followup
@@ -628,7 +629,7 @@ export default function PlantDiseaseDetection() {
                     <div className="p-2.5 rounded-lg bg-gray-50 border">
                       <div className="font-semibold text-gray-500">{txt.stageLabels.stageC}</div>
                       <div className="font-bold mt-1 text-gray-800">
-                        {result.stage_c_crop?.crop_name || translateStatus(result.stage_c_crop?.status)}
+                        {txtVal(result.stage_c_crop?.crop_name) || translateStatus(result.stage_c_crop?.status)}
                       </div>
                       {result.stage_c_crop?.confidence != null && (
                         <div className="text-[11px] text-gray-500">
@@ -647,8 +648,8 @@ export default function PlantDiseaseDetection() {
                     </div>
                     <div className="p-2.5 rounded-lg bg-gray-50 border">
                       <div className="font-semibold text-gray-500">{txt.stageLabels.stageE}</div>
-                      <div className="font-bold mt-1 text-gray-800 truncate" title={result.stage_e_disease?.disease_name}>
-                        {result.stage_e_disease?.disease_name || translateStatus(result.stage_e_disease?.status)}
+                      <div className="font-bold mt-1 text-gray-800 truncate" title={txtVal(result.stage_e_disease?.disease_name)}>
+                        {txtVal(result.stage_e_disease?.disease_name) || translateStatus(result.stage_e_disease?.status)}
                       </div>
                       {result.stage_e_disease?.confidence != null && (
                         <div className="text-[11px] text-gray-500">
