@@ -111,6 +111,7 @@ export default function App() {
   const [schemeForm, setSchemeForm] = useState({ schemeName: '', department: '', governmentLevel: 'central', state: 'All', description: '', benefit: '', officialPortalUrl: '' });
   const [datasetInfo, setDatasetInfo] = useState({ total: 0, trainCount: 0, valCount: 0, classCount: 0, classes: [], samples: [] });
   const [recentScans, setRecentScans] = useState([]);
+  const [selectedScanModal, setSelectedScanModal] = useState(null);
 
   const [config, setConfig] = useState({
     announcement: { enabled: false, title: '', message: '', severity: 'info' },
@@ -1124,7 +1125,16 @@ export default function App() {
                           <td className="py-2 pr-3 text-amber-200">{sc.diseaseName || sc.diseaseSlug || sc.pipelineOutcome}</td>
                           <td className="py-2 pr-3">{sc.confidence != null ? `${(Number(sc.confidence) * 100).toFixed(1)}%` : '-'}</td>
                           <td className="py-2 pr-3 text-cyan-300">{sc.learnedFromFeedback ? 'Learned Model' : sc.source}</td>
-                          <td className="py-2 text-slate-400">{sc.createdAt ? new Date(sc.createdAt).toLocaleString() : '-'}</td>
+                          <td className="py-2 pr-3 text-slate-400">{sc.createdAt ? new Date(sc.createdAt).toLocaleString() : '-'}</td>
+                          <td className="py-2">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedScanModal(sc)}
+                              className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold"
+                            >
+                              Full Info
+                            </button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -1216,7 +1226,16 @@ export default function App() {
                           <td className="py-2 pr-3 text-amber-200">{sc.diseaseName || sc.diseaseSlug || sc.pipelineOutcome}</td>
                           <td className="py-2 pr-3">{sc.confidence != null ? `${(Number(sc.confidence) * 100).toFixed(1)}%` : '-'}</td>
                           <td className="py-2 pr-3 text-cyan-300">{sc.learnedFromFeedback ? 'Learned Model' : sc.source}</td>
-                          <td className="py-2 text-slate-400">{sc.createdAt ? new Date(sc.createdAt).toLocaleString() : '-'}</td>
+                          <td className="py-2 pr-3 text-slate-400">{sc.createdAt ? new Date(sc.createdAt).toLocaleString() : '-'}</td>
+                          <td className="py-2">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedScanModal(sc)}
+                              className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold"
+                            >
+                              Full Info
+                            </button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -1370,7 +1389,49 @@ export default function App() {
               </table>
             </div>
 
-            {selectedUserModal && (
+            {selectedScanModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setSelectedScanModal(null)}>
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto text-xs" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-black text-cyan-300">Detected Disease Full Information</h3>
+              <button onClick={() => setSelectedScanModal(null)} className="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white">Close</button>
+            </div>
+            {selectedScanModal.imageSha256 && (
+              <img
+                src={`${API_BASE}/plant-disease/image/${selectedScanModal.imageSha256}`}
+                alt="Scanned plant"
+                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                className="w-32 h-32 object-cover rounded-xl border border-slate-700"
+              />
+            )}
+            <div className="grid grid-cols-2 gap-3 bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+              <div><span className="text-slate-400">Farmer:</span> <span className="text-white font-semibold">{selectedScanModal.user?.name || selectedScanModal.user?.email || 'Farmer'}</span></div>
+              <div><span className="text-slate-400">Crop:</span> <span className="text-emerald-300 font-semibold capitalize">{selectedScanModal.cropName || selectedScanModal.cropSlug || '-'}</span></div>
+              <div><span className="text-slate-400">Disease / Outcome:</span> <span className="text-amber-300 font-semibold">{selectedScanModal.diseaseName || selectedScanModal.diseaseSlug || selectedScanModal.pipelineOutcome}</span></div>
+              <div><span className="text-slate-400">Confidence:</span> <span className="text-white">{selectedScanModal.confidence != null ? `${(Number(selectedScanModal.confidence) * 100).toFixed(1)}%` : '-'}</span></div>
+              <div><span className="text-slate-400">Source:</span> <span className="text-cyan-300">{selectedScanModal.source}</span></div>
+              <div><span className="text-slate-400">Model:</span> <span className="text-slate-200">{selectedScanModal.modelVersion || 'plantguard-v1'}</span></div>
+              <div className="col-span-2"><span className="text-slate-400">Time:</span> <span className="text-slate-300">{selectedScanModal.createdAt ? new Date(selectedScanModal.createdAt).toLocaleString() : '-'}</span></div>
+            </div>
+            {selectedScanModal.instructionSheet && (
+              <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                <div className="font-bold text-emerald-300">Treatment &amp; Dosage Plan</div>
+                {selectedScanModal.instructionSheet.A_diagnosis?.early_symptoms && (
+                  <p className="text-slate-300"><strong className="text-white">Symptoms:</strong> {selectedScanModal.instructionSheet.A_diagnosis.early_symptoms}</p>
+                )}
+                {selectedScanModal.instructionSheet.B_treatment?.organic_options?.length > 0 && (
+                  <p className="text-slate-300"><strong className="text-emerald-300">Organic:</strong> {selectedScanModal.instructionSheet.B_treatment.organic_options.map((o) => o.product_or_practice || o.details).join(' · ')}</p>
+                )}
+                {selectedScanModal.instructionSheet.C_dosage?.length > 0 && (
+                  <p className="text-slate-300"><strong className="text-amber-300">Chemical / Dosage:</strong> {selectedScanModal.instructionSheet.C_dosage.map((d) => `${d.product} (${d.active_ingredient}) — ${d.exact_verified_dosage}`).join(' | ')}</p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {selectedUserModal && (
               <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setSelectedUserModal(null)}>
                 <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-lg w-full space-y-3 text-xs" onClick={(e) => e.stopPropagation()}>
                   <div className="flex justify-between items-center border-b border-slate-800 pb-2">

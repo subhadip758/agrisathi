@@ -17,6 +17,7 @@ const Notifications = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState('All');
+  const [selectedNotification, setSelectedNotification] = useState(null);
   const [readIds, setReadIds] = useState(() => readIdSet(READ_STORAGE_KEY));
   const [dismissedIds, setDismissedIds] = useState(() => readIdSet(DISMISSED_STORAGE_KEY));
   const [, setTick] = useState(0);
@@ -195,12 +196,14 @@ const Notifications = () => {
                     <span className="text-[10px] text-gray-500 font-medium">
                       {formatRelativeTime(item.timestamp, language)}
                     </span>
-                    {item.link && (
-                      <Link to={item.link} className="text-[11px] font-semibold text-green-700 hover:underline flex items-center gap-1">
-                        {language === 'bn' ? 'পেজ দেখুন' : language === 'hi' ? 'पेज खोलें' : 'View Details'}
-                        <ExternalLink className="w-3 h-3" />
-                      </Link>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedNotification({ ...item, titleText, msgText })}
+                      className="text-[11px] font-semibold text-green-700 hover:underline flex items-center gap-1"
+                    >
+                      {language === 'bn' ? 'বিস্তারিত দেখুন' : language === 'hi' ? 'विवरण देखें' : 'View Details'}
+                      <ExternalLink className="w-3 h-3" />
+                    </button>
                     {item.externalUrl && (
                       <a href={item.externalUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-green-700 hover:underline flex items-center gap-1">
                         {language === 'bn' ? 'পড়ুন' : language === 'hi' ? 'पढ़ें' : 'Read'}
@@ -220,6 +223,39 @@ const Notifications = () => {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {selectedNotification && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={() => setSelectedNotification(null)}>
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-3" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="text-base font-bold text-gray-900">{selectedNotification.titleText}</h3>
+              <button type="button" onClick={() => setSelectedNotification(null)} className="text-gray-400 hover:text-gray-700 font-bold text-sm">✕</button>
+            </div>
+            <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{selectedNotification.msgText}</p>
+            <div className="text-xs text-gray-500">
+              {formatRelativeTime(selectedNotification.timestamp, language)}
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+              {selectedNotification.link && selectedNotification.link !== '/notifications' && (
+                <Link
+                  to={selectedNotification.link}
+                  onClick={() => setSelectedNotification(null)}
+                  className="px-3.5 py-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white text-xs font-semibold"
+                >
+                  {language === 'bn' ? 'পেজ খুলুন' : language === 'hi' ? 'पेज खोलें' : 'Open Page'}
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={() => setSelectedNotification(null)}
+                className="px-3.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-semibold"
+              >
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
