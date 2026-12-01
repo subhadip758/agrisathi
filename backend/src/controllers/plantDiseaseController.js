@@ -606,7 +606,14 @@ exports.getHistory = async (req, res) => {
             disease_name: d.diseaseName,
             confidence: d.confidence,
             source: d.source,
-            instruction_sheet: d.instructionSheet || null,
+            instruction_sheet:
+              d.instructionSheet ||
+              (['DISEASE_DIAGNOSED', 'POSSIBLE_DIAGNOSES', 'UNKNOWN_DISEASE', 'DISEASE_LOW_CONFIDENCE'].includes(d.pipelineOutcome)
+                ? buildFullInstructionSheet({
+                    cropLabel: d.cropName || d.cropSlug || 'Crop',
+                    diseaseLabel: d.diseaseName || d.diseaseSlug || 'Leaf Condition',
+                  })
+                : null),
             created_at: d.createdAt,
           })),
         });
