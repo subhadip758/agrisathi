@@ -8,6 +8,7 @@ import { toast } from 'react-toastify';
 import { useLanguage } from '../context/LanguageContext';
 import plantDiseaseText from '../i18n/plantDisease';
 import plantDiseaseService from '../services/plantDiseaseService';
+import api from '../services/api';
 import { saveFarmerSectionInput } from '../utils/farmerContextStore';
 import dataBridgeService from '../services/dataBridgeService';
 
