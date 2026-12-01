@@ -55,6 +55,10 @@ const diseaseScanSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  instructionSheet: {
+    type: mongoose.Schema.Types.Mixed,
+    default: null,
+  },
 }, {
   timestamps: true,
 });

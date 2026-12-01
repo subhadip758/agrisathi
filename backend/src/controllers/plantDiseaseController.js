@@ -62,6 +62,7 @@ function appendHistory(entry) {
       source: entry.source || 'plant_doctor',
       modelVersion: entry.model_version || 'plantguard-v1',
       learnedFromFeedback: Boolean(entry.learned_from_feedback),
+      instructionSheet: entry.instruction_sheet || null,
     }).catch(() => {});
   }
 }
@@ -406,6 +407,7 @@ exports.diagnoseSingle = async (req, res, next) => {
       disease_name: result.stage_e_disease?.disease_name || null,
       confidence: result.stage_e_disease?.confidence || null,
       source: 'plant_doctor',
+      instruction_sheet: result.instruction_sheet || null,
       created_at: new Date().toISOString(),
     });
     return res.status(200).json(result);
@@ -551,6 +553,7 @@ exports.getHistory = async (req, res) => {
             disease_name: d.diseaseName,
             confidence: d.confidence,
             source: d.source,
+            instruction_sheet: d.instructionSheet || null,
             created_at: d.createdAt,
           })),
         });

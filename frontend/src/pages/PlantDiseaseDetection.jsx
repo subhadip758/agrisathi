@@ -85,6 +85,7 @@ export default function PlantDiseaseDetection() {
   const [cropChoice, setCropChoice] = useState('');
   const [cropError, setCropError] = useState(false);
   const [scanHistory, setScanHistory] = useState([]);
+  const [expandedScanId, setExpandedScanId] = useState(null);
   const [pdFeedback, setPdFeedback] = useState(null);
   const [showPdDislike, setShowPdDislike] = useState(false);
   const [pdSuggestedDisease, setPdSuggestedDisease] = useState('');
@@ -1147,27 +1148,70 @@ export default function PlantDiseaseDetection() {
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {scanHistory.slice(0, 10).map((item, idx) => (
-              <div key={item.request_id || idx} className="p-3 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-between gap-3 text-xs">
-                <div>
-                  <div className="font-bold text-gray-900 capitalize">
-                    {(typeof item.crop_name === 'object' && item.crop_name ? (item.crop_name[language] || item.crop_name.en) : item.crop_name) || item.crop_slug || 'Plant'} — {(typeof item.disease_name === 'object' && item.disease_name ? (item.disease_name[language] || item.disease_name.en) : item.disease_name) || item.disease_slug || item.pipeline_outcome}
+            {scanHistory.slice(0, 10).map((item, idx) => {
+              const rowKey = item.request_id || String(idx);
+              const isExpanded = expandedScanId === rowKey;
+              const sh = item.instruction_sheet;
+              return (
+                <div key={rowKey} className="p-3 rounded-xl border border-gray-200 bg-gray-50 text-xs space-y-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <div className="font-bold text-gray-900 capitalize">
+                        {(typeof item.crop_name === 'object' && item.crop_name ? (item.crop_name[language] || item.crop_name.en) : item.crop_name) || item.crop_slug || 'Plant'} — {(typeof item.disease_name === 'object' && item.disease_name ? (item.disease_name[language] || item.disease_name.en) : item.disease_name) || item.disease_slug || item.pipeline_outcome}
+                      </div>
+                      <div className="text-gray-500 mt-0.5">
+                        {item.source === 'chatbot' || item.source === 'chatbot_learned' ? '🤖 Chatbot' : '🔬 Plant Doctor'}
+                        {item.confidence != null ? ` · ${(Number(item.confidence) * 100).toFixed(0)}%` : ''}
+                        {item.created_at ? ` · ${new Date(item.created_at).toLocaleDateString()}` : ''}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {sh && (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedScanId(isExpanded ? null : rowKey)}
+                          className="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold text-[10px]"
+                        >
+                          {isExpanded ? 'Hide Plan' : 'Treatment & Dosage'}
+                        </button>
+                      )}
+                      <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
+                        item.pipeline_outcome === 'HEALTHY_PLANT'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}>
+                        {item.pipeline_outcome === 'HEALTHY_PLANT' ? 'Healthy' : 'Diagnosed'}
+                      </span>
+                    </div>
                   </div>
-                  <div className="text-gray-500 mt-0.5">
-                    {item.source === 'chatbot' || item.source === 'chatbot_learned' ? '🤖 Chatbot' : '🔬 Plant Doctor'}
-                    {item.confidence != null ? ` · ${(Number(item.confidence) * 100).toFixed(0)}%` : ''}
-                    {item.created_at ? ` · ${new Date(item.created_at).toLocaleDateString()}` : ''}
-                  </div>
+
+                  {isExpanded && sh && (
+                    <div className="pt-2 border-t border-gray-200 space-y-1.5 text-[11px] text-gray-700 bg-white p-2.5 rounded-lg">
+                      {sh.A_diagnosis?.early_symptoms && (
+                        <div><span className="font-semibold text-gray-900">Symptoms:</span> {sh.A_diagnosis.early_symptoms}</div>
+                      )}
+                      {sh.B_treatment?.organic_options?.length > 0 && (
+                        <div>
+                          <span className="font-semibold text-emerald-800">Organic / Cultural:</span>{' '}
+                          {sh.B_treatment.organic_options.map((o) => o.details || o.title || o).join(' · ')}
+                        </div>
+                      )}
+                      {sh.C_dosage?.length > 0 && (
+                        <div>
+                          <span className="font-semibold text-amber-800">Pesticides &amp; Dosage:</span>{' '}
+                          {sh.C_dosage.map((d) => `${d.product || 'Treatment'} (${d.active_ingredient || ''}) — ${d.exact_verified_dosage || ''}`).join(' | ')}
+                        </div>
+                      )}
+                      {sh.B_treatment?.preventive_alternatives?.length > 0 && (
+                        <div>
+                          <span className="font-semibold text-gray-900">Prevention:</span> {sh.B_treatment.preventive_alternatives.join(' · ')}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-                <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
-                  item.pipeline_outcome === 'HEALTHY_PLANT'
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-amber-100 text-amber-800'
-                }`}>
-                  {item.pipeline_outcome === 'HEALTHY_PLANT' ? 'Healthy' : 'Diagnosed'}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
