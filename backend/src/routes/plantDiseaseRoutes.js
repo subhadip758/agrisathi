@@ -53,6 +53,7 @@ router.post('/comparison/import', protect, controller.proxyJsonPost('/api/v1/com
 router.post('/comparison/evaluate-model', protect, controller.proxyJsonPost('/api/v1/comparison/evaluate-model'));
 
 // Feedback & Controlled Continuous Learning Pipeline
+router.get('/image/:sampleId', controller.getApprovedDatasetImage);
 router.post('/feedback', protect, controller.submitPlantDoctorFeedback);
 router.get('/feedback/summary', protect, authorize('admin'), controller.getFeedbackSummary);
 router.get('/feedback/queue', protect, authorize('admin'), controller.getFeedbackQueue);

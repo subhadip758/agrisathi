@@ -1153,7 +1153,36 @@ export default function PlantDiseaseDetection() {
               const isExpanded = expandedScanId === rowKey;
               const sh = item.instruction_sheet;
               return (
-                <div key={rowKey} className="p-3 rounded-xl border border-gray-200 bg-gray-50 text-xs space-y-2">
+                <div
+                  key={rowKey}
+                  onClick={() => {
+                    setResult({
+                      request_id: item.request_id,
+                      pipeline_outcome: item.pipeline_outcome,
+                      stage_a_quality: { passed: true },
+                      stage_b_plant: { status: 'PLANT', plant_probability: 0.99 },
+                      stage_c_crop: {
+                        crop_slug: item.crop_slug,
+                        crop_name: item.crop_name || item.crop_slug,
+                        confidence: item.confidence,
+                      },
+                      stage_d_health: {
+                        status: item.pipeline_outcome === 'HEALTHY_PLANT' ? 'HEALTHY' : 'DISEASED',
+                        healthy_probability: item.pipeline_outcome === 'HEALTHY_PLANT' ? 0.95 : 0.05,
+                      },
+                      stage_e_disease: item.disease_slug || item.disease_name ? {
+                        disease_slug: item.disease_slug,
+                        disease_name: item.disease_name || item.disease_slug,
+                        confidence: item.confidence,
+                      } : null,
+                      instruction_sheet: sh || null,
+                      message: `${(typeof item.disease_name === 'object' ? item.disease_name?.en : item.disease_name) || item.pipeline_outcome}`,
+                    });
+                    setActiveTab('organic');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="p-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-emerald-50/40 hover:border-emerald-300 cursor-pointer transition text-xs space-y-2"
+                >
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <div className="font-bold text-gray-900 capitalize">

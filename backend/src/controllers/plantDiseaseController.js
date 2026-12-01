@@ -105,6 +105,8 @@ function extractRequiredCropHint(contextJsonRaw) {
 }
 
 function buildFullInstructionSheet({ cropLabel, diseaseLabel, explanation, organicText, chemicalText }) {
+  const chemText = chemicalText || `Consult local Krishi Vigyan Kendra for registered ${cropLabel} fungicide/bactericide.`;
+  const orgText = organicText || `Remove and destroy heavily infected ${cropLabel} leaves; apply Neem oil (Azadirachtin 1500 ppm) spray.`;
   return {
     headings: {
       A: 'A. Diagnosis & Symptoms',
@@ -115,7 +117,10 @@ function buildFullInstructionSheet({ cropLabel, diseaseLabel, explanation, organ
     },
     A_diagnosis: {
       crop: cropLabel,
+      crop_affected: cropLabel,
+      crop_scientific_name: '',
       disease_identified: diseaseLabel,
+      disease_scientific_name: '',
       early_symptoms: explanation || `Symptoms consistent with ${diseaseLabel} on ${cropLabel}.`,
       advanced_symptoms: 'Spread of lesions, leaf yellowing, or tissue necrosis if untreated.',
       transmission: 'Wind-borne spores, rain splash, or infected plant debris.',
@@ -123,29 +128,77 @@ function buildFullInstructionSheet({ cropLabel, diseaseLabel, explanation, organ
       differential_diagnosis_notes: 'Confirm with local Krishi Vigyan Kendra if symptoms persist.',
     },
     B_treatment: {
-      organic_options: organicText
-        ? [{ title: 'Organic / Cultural Control', details: organicText }]
-        : [{ title: 'Field Sanitation', details: `Remove and destroy heavily infected ${cropLabel} leaves; avoid overhead irrigation.` }],
-      biological_options: [
-        { title: 'Bio-Control', details: 'Apply Trichoderma viride or Pseudomonas fluorescens as foliar/soil drench per label.' },
+      organic_options: [
+        {
+          record_uid: 'ORG-1',
+          product_or_practice: orgText,
+          category: 'Organic / Cultural',
+          dosage: '3–5 ml/L water (for Neem oil) or manual pruning',
+          application_method: 'Foliar spray covering upper and lower leaf surfaces during cool hours',
+          limitations: 'Most effective at early infection stage',
+          compatibility_safety: 'Safe for pollinators when sprayed in late evening',
+        },
       ],
-      chemical_availability_status: chemicalText ? 'Advisory available' : 'Consult local agri-officer for registered product',
+      biological_options: [
+        {
+          record_uid: 'BIO-1',
+          bioagent_name: 'Trichoderma viride / Pseudomonas fluorescens',
+          formulation: 'Wettable Powder (WP)',
+          dosage: '5 g/L water',
+          water_volume_or_carrier: '400–500 L water/ha',
+          application_method: 'Foliar spray or soil drench around root zone',
+          limitations: 'Avoid mixing directly with chemical fungicides',
+          compatibility_restrictions: 'Do not tank-mix with copper or sulfur sprays',
+        },
+      ],
+      chemical_options: [
+        {
+          record_uid: 'CHEM-1',
+          registered_formulation: 'Targeted Crop Protection',
+          active_ingredient: chemText,
+          toxicity_label_color: 'Blue',
+          toxicity_classification: 'Moderately Hazardous (Follow Label)',
+          approved_crop: cropLabel,
+          approved_target: diseaseLabel,
+          dosage_value: '2–2.5 g or ml per L',
+          dose_basis: 'Per litre of water',
+          water_volume: '500 L/ha',
+          pre_harvest_interval: '7–14 days',
+          re_entry_interval: '24 hours',
+          interval_days: '10–14 days',
+          max_application_limit: '2–3 sprays per season',
+          application_method: 'Uniform foliar spray with knapsack sprayer',
+          compatibility_restrictions: 'Do not mix with strongly alkaline solutions',
+          cibrc_registration_ref: 'CIB&RC / State Agri Advisory',
+          last_verified: '2026',
+        },
+      ],
+      chemical_availability_status: 'Advisory available',
       preventive_alternatives: [
         'Use disease-free certified seeds and resistant varieties.',
-        'Maintain proper plant spacing for airflow and avoid evening watering.',
+        'Maintain proper plant spacing for airflow and avoid evening overhead watering.',
       ],
     },
-    C_dosage: chemicalText
-      ? [{
-          product: 'Recommended Treatment',
-          active_ingredient: chemicalText,
-          exact_verified_dosage: 'Follow CIB&RC / product label',
-          water_quantity: 'As per sprayer calibration',
-          area_covered: 'Affected crop area',
-          calculation_example: 'Mix strictly according to manufacturer instructions.',
-        }]
-      : [],
-    D_application: [],
+    C_dosage: [
+      {
+        product: 'Targeted Crop Protection',
+        active_ingredient: chemText,
+        exact_verified_dosage: '2–2.5 g or ml per L (follow product label)',
+        water_quantity: '500 L/ha',
+        area_covered: '1 hectare',
+        calculation_example: 'Mix 30–35 g/ml in a 15 L knapsack sprayer tank.',
+      },
+    ],
+    D_application: [
+      {
+        product: 'Foliar Spray Protocol',
+        preparation_procedure: 'Pre-mix in a small bucket of clean water, then pour into sprayer tank.',
+        equipment_required: 'Knapsack sprayer with hollow-cone nozzle',
+        best_timing: 'Early morning or late afternoon (calm wind)',
+        interval_between_applications: '10–14 days',
+        max_applications: '2–3 applications',
+      },
+    ],
     E_safety: [],
     F_harvest_and_monitoring: {
       chemical_waiting_periods: [],

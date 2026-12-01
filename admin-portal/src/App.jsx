@@ -971,6 +971,20 @@ export default function App() {
                       </div>
                     )}
 
+                    {item.imageSha256 && (
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={`${API_BASE}/plant-disease/image/${item.imageSha256}`}
+                          alt="Uploaded plant"
+                          onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                          className="w-20 h-20 object-cover rounded-xl border border-slate-700 bg-slate-950 shrink-0"
+                        />
+                        <div className="text-[11px] text-slate-400">
+                          Uploaded plant photo for expert verification
+                        </div>
+                      </div>
+                    )}
+
                     {item.feedbackText && (
                       <div className="text-xs bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-200">
                         <strong className="text-amber-300">Farmer Note:</strong> {item.feedbackText}
