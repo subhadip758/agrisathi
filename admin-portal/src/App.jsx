@@ -1444,13 +1444,13 @@ export default function App() {
               <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
                 <div className="font-bold text-emerald-300">Treatment &amp; Dosage Plan</div>
                 {selectedScanModal.instructionSheet.A_diagnosis?.early_symptoms && (
-                  <p className="text-slate-300"><strong className="text-white">Symptoms:</strong> {selectedScanModal.instructionSheet.A_diagnosis.early_symptoms}</p>
+                  <p className="text-slate-300"><strong className="text-white">Symptoms:</strong> {typeof selectedScanModal.instructionSheet.A_diagnosis.early_symptoms === 'object' ? JSON.stringify(selectedScanModal.instructionSheet.A_diagnosis.early_symptoms) : selectedScanModal.instructionSheet.A_diagnosis.early_symptoms}</p>
                 )}
                 {selectedScanModal.instructionSheet.B_treatment?.organic_options?.length > 0 && (
-                  <p className="text-slate-300"><strong className="text-emerald-300">Organic:</strong> {selectedScanModal.instructionSheet.B_treatment.organic_options.map((o) => o.product_or_practice || o.details).join(' · ')}</p>
+                  <p className="text-slate-300"><strong className="text-emerald-300">Organic:</strong> {selectedScanModal.instructionSheet.B_treatment.organic_options.map((o) => String(o?.product_or_practice || o?.details || o?.title || '')).filter(Boolean).join(' · ')}</p>
                 )}
                 {selectedScanModal.instructionSheet.C_dosage?.length > 0 && (
-                  <p className="text-slate-300"><strong className="text-amber-300">Chemical / Dosage:</strong> {selectedScanModal.instructionSheet.C_dosage.map((d) => `${d.product} (${d.active_ingredient}) — ${d.exact_verified_dosage}`).join(' | ')}</p>
+                  <p className="text-slate-300"><strong className="text-amber-300">Chemical / Dosage:</strong> {selectedScanModal.instructionSheet.C_dosage.map((d) => `${d?.product || 'Treatment'} (${d?.active_ingredient || ''}) — ${d?.exact_verified_dosage || ''}`).join(' | ')}</p>
                 )}
               </div>
             )}

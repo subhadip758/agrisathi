@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const router = express.Router();
 const PlatformFeedback = require('../models/PlatformFeedback');
 const TargetedAlert = require('../models/TargetedAlert');
+const Advisory = require('../models/Advisory');
 const { optionalAuth, protect } = require('../middleware/authMiddleware');
 
 router.post('/dashboard', optionalAuth, async (req, res) => {
@@ -83,6 +84,16 @@ router.get('/my-alerts', protect, async (req, res) => {
     return res.json({ success: true, alerts: matched });
   } catch (err) {
     return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Public published agricultural advisories from Admin Portal
+router.get('/public-advisories', async (req, res) => {
+  try {
+    const advisories = await Advisory.find({ status: 'published' }).sort({ createdAt: -1 }).limit(15).lean();
+    res.json({ success: true, advisories });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
   }
 });
 

@@ -90,6 +90,7 @@ export async function getLiveNotifications(language = 'en', forceRefresh = false
       api.get('/plant-disease/history', { silent: true }).catch(() => null),
       api.get('/news/live', { params: { lang: language || 'en' }, silent: true }).catch(() => null),
       api.get('/feedback/my-alerts', { silent: true }).catch(() => null),
+      api.get('/feedback/public-advisories', { silent: true }).catch(() => null),
     ]);
 
   const alerts = [];
