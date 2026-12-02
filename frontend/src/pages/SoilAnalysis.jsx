@@ -24,7 +24,7 @@ const SoilAnalysisPage = () => {
       setLoadingHistory(true);
       const data = await soilService.getSoilHistory();
       if (Array.isArray(data) && data.length > 0) {
-        setHistory(data);
+        setHistory(Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : []);
         dataBridgeService.saveLatestSoilData(data[0]);
       }
     } catch (err) {
@@ -120,7 +120,7 @@ const SoilAnalysisPage = () => {
     e.stopPropagation();
     if (window.confirm(soilExtra.confirmDelete)) {
       const updated = await soilService.deleteSoilAnalysis(id);
-      setHistory(updated);
+      setHistory(Array.isArray(updated) ? updated : Array.isArray(updated?.data) ? updated.data : []);
       if (currentAnalysis && String(currentAnalysis.analysisId || currentAnalysis._id) === String(id)) {
         setCurrentAnalysis(null);
         setView('form');
