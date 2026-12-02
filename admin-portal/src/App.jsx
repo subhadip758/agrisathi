@@ -19,6 +19,13 @@ import {
   Star,
   AlertTriangle,
 } from 'lucide-react';
+import {
+  CropsCatalogModule,
+  AdvisoriesModule,
+  KnowledgeBaseModule,
+  StaffDirectoryModule,
+  ReportsModule,
+} from './components/ExtendedModules';
 
 const TOKEN_KEY = 'agrisathi_admin_token';
 const API_BASE = (import.meta.env.VITE_API_URL || 'https://agrisathi-backend-juhg.onrender.com/api/v1').replace(/\/$/, '');
@@ -112,6 +119,11 @@ export default function App() {
   const [datasetInfo, setDatasetInfo] = useState({ total: 0, trainCount: 0, valCount: 0, classCount: 0, classes: [], samples: [] });
   const [recentScans, setRecentScans] = useState([]);
   const [selectedScanModal, setSelectedScanModal] = useState(null);
+  const [cropsCatalog, setCropsCatalog] = useState([]);
+  const [advisoriesList, setAdvisoriesList] = useState([]);
+  const [knowledgeDocs, setKnowledgeDocs] = useState([]);
+  const [staffList, setStaffList] = useState([]);
+  const [auditLogs, setAuditLogs] = useState([]);
 
   const [config, setConfig] = useState({
     announcement: { enabled: false, title: '', message: '', severity: 'info' },
@@ -162,6 +174,11 @@ export default function App() {
       adminFetch('/admins'),
       adminFetch('/dataset'),
       adminFetch('/scans'),
+      adminFetch('/crops-catalog'),
+      adminFetch('/advisories'),
+      adminFetch('/knowledge'),
+      adminFetch('/staff'),
+      adminFetch('/audit-logs'),
     ]);
 
     const authErr = results.find(
@@ -173,7 +190,7 @@ export default function App() {
       return;
     }
 
-    const [statsR, usersR, fbSumR, fbQR, pfR, cfgR, rulesR, listR, schR, trendsR, alertsR, adminsR, datasetR, scansR] = results;
+    const [statsR, usersR, fbSumR, fbQR, pfR, cfgR, rulesR, listR, schR, trendsR, alertsR, adminsR, datasetR, scansR, cropsR, advR, knowR, staffR, auditR] = results;
     if (statsR.status === 'fulfilled' && statsR.value?.stats) setStats(statsR.value.stats);
     if (usersR.status === 'fulfilled' && Array.isArray(usersR.value?.users)) setUsers(usersR.value.users);
     if (fbSumR.status === 'fulfilled' && fbSumR.value?.summary) setFeedbackSummary(fbSumR.value.summary);
@@ -188,6 +205,11 @@ export default function App() {
     if (adminsR.status === 'fulfilled' && Array.isArray(adminsR.value?.admins)) setAdminsList(adminsR.value.admins);
     if (datasetR?.status === 'fulfilled' && datasetR.value?.status === 'success') setDatasetInfo(datasetR.value);
     if (scansR?.status === 'fulfilled' && Array.isArray(scansR.value?.scans)) setRecentScans(scansR.value.scans);
+    if (cropsR?.status === 'fulfilled' && Array.isArray(cropsR.value?.crops)) setCropsCatalog(cropsR.value.crops);
+    if (advR?.status === 'fulfilled' && Array.isArray(advR.value?.advisories)) setAdvisoriesList(advR.value.advisories);
+    if (knowR?.status === 'fulfilled' && Array.isArray(knowR.value?.documents)) setKnowledgeDocs(knowR.value.documents);
+    if (staffR?.status === 'fulfilled' && Array.isArray(staffR.value?.staff)) setStaffList(staffR.value.staff);
+    if (auditR?.status === 'fulfilled' && Array.isArray(auditR.value?.logs)) setAuditLogs(auditR.value.logs);
 
     const firstErr = results.find((r) => r.status === 'rejected');
     if (firstErr) {
@@ -551,6 +573,11 @@ export default function App() {
             { id: 'complaints', label: `🚨 Complaints & Reports (${platformData.complaints.length + platformData.officerInquiries.length + platformData.marketReports.length + platformData.communityReports.length})` },
             { id: 'users', label: `👥 Users (${users.length})` },
             { id: 'moderation', label: `🛒 Listings & Schemes (${listings.length})` },
+            { id: 'crops_catalog', label: `🌱 Crops & Diseases (${cropsCatalog.length})` },
+            { id: 'advisories', label: `📢 Advisories (${advisoriesList.length})` },
+            { id: 'knowledge', label: `📚 Knowledge Base (${knowledgeDocs.length})` },
+            { id: 'reports', label: `📑 Reports & Logs` },
+            { id: 'staff', label: `🧑‍💼 Team Directory (${staffList.length})` },
             { id: 'rules', label: '⚙️ Freshness Rules' },
             { id: 'security', label: '🔐 Security & Admins' },
           ].map((tab) => (
@@ -1559,6 +1586,46 @@ export default function App() {
               ))}
             </div>
           </div>
+        )}
+
+        {activeTab === 'crops_catalog' && (
+          <CropsCatalogModule
+            crops={cropsCatalog}
+            onCreateCrop={async (body) => { await adminFetch('/crops-catalog', { method: 'POST', body: JSON.stringify(body) }); showToast('Crop added'); loadAllAdminData(feedbackFilter); }}
+            onDeleteCrop={async (id) => { await adminFetch(`/crops-catalog/${id}`, { method: 'DELETE' }); showToast('Crop removed'); loadAllAdminData(feedbackFilter); }}
+            onAddDisease={async (id, body) => { await adminFetch(`/crops-catalog/${id}/diseases`, { method: 'POST', body: JSON.stringify(body) }); showToast('Disease added'); loadAllAdminData(feedbackFilter); }}
+          />
+        )}
+
+        {activeTab === 'advisories' && (
+          <AdvisoriesModule
+            advisories={advisoriesList}
+            onCreateAdvisory={async (body) => { await adminFetch('/advisories', { method: 'POST', body: JSON.stringify(body) }); showToast('Advisory saved'); loadAllAdminData(feedbackFilter); }}
+            onUpdateAdvisory={async (id, body) => { await adminFetch(`/advisories/${id}`, { method: 'PUT', body: JSON.stringify(body) }); showToast('Advisory updated'); loadAllAdminData(feedbackFilter); }}
+            onDeleteAdvisory={async (id) => { await adminFetch(`/advisories/${id}`, { method: 'DELETE' }); showToast('Advisory deleted'); loadAllAdminData(feedbackFilter); }}
+          />
+        )}
+
+        {activeTab === 'knowledge' && (
+          <KnowledgeBaseModule
+            docs={knowledgeDocs}
+            onCreateDoc={async (body) => { await adminFetch('/knowledge', { method: 'POST', body: JSON.stringify(body) }); showToast('Knowledge record added'); loadAllAdminData(feedbackFilter); }}
+            onUpdateStatus={async (id, verificationStatus) => { await adminFetch(`/knowledge/${id}/status`, { method: 'PATCH', body: JSON.stringify({ verificationStatus }) }); showToast(`Marked ${verificationStatus}`); loadAllAdminData(feedbackFilter); }}
+            onDeleteDoc={async (id) => { await adminFetch(`/knowledge/${id}`, { method: 'DELETE' }); showToast('Deleted'); loadAllAdminData(feedbackFilter); }}
+          />
+        )}
+
+        {activeTab === 'reports' && (
+          <ReportsModule adminFetch={adminFetch} auditLogs={auditLogs} />
+        )}
+
+        {activeTab === 'staff' && (
+          <StaffDirectoryModule
+            staff={staffList}
+            onCreateStaff={async (body) => { await adminFetch('/staff', { method: 'POST', body: JSON.stringify(body) }); showToast('Staff added'); loadAllAdminData(feedbackFilter); }}
+            onToggleStaff={async (id, status) => { await adminFetch(`/staff/${id}`, { method: 'PUT', body: JSON.stringify({ status }) }); showToast('Staff status updated'); loadAllAdminData(feedbackFilter); }}
+            onDeleteStaff={async (id) => { await adminFetch(`/staff/${id}`, { method: 'DELETE' }); showToast('Staff removed'); loadAllAdminData(feedbackFilter); }}
+          />
         )}
 
         {/* Security & Multi-Admin Tab */}

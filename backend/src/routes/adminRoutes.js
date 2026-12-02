@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const router = express.Router();
 const adminController = require('../controllers/adminController');
+const adminExtendedController = require('../controllers/adminExtendedController');
 const plantDiseaseController = require('../controllers/plantDiseaseController');
 const { verifyToken, getTokenFromHeader } = require('../config/jwt');
 const User = require('../models/User');
@@ -59,6 +60,31 @@ router.get('/feedback/export-training', plantDiseaseController.exportVerifiedTra
 router.get('/dataset', plantDiseaseController.getApprovedDataset);
 router.get('/dataset/image/:sampleId', plantDiseaseController.getApprovedDatasetImage);
 router.get('/scans', adminController.getDiseaseScans);
+router.patch('/users/:id', adminExtendedController.updateFarmerProfile);
+router.get('/audit-logs', adminExtendedController.getAuditLogs);
+
+router.get('/crops-catalog', adminExtendedController.getCropsCatalog);
+router.post('/crops-catalog', adminExtendedController.createCropCatalog);
+router.put('/crops-catalog/:id', adminExtendedController.updateCropCatalog);
+router.delete('/crops-catalog/:id', adminExtendedController.deleteCropCatalog);
+router.post('/crops-catalog/:id/diseases', adminExtendedController.addDiseaseToCrop);
+
+router.get('/advisories', adminExtendedController.getAdvisories);
+router.post('/advisories', adminExtendedController.createAdvisory);
+router.put('/advisories/:id', adminExtendedController.updateAdvisory);
+router.delete('/advisories/:id', adminExtendedController.deleteAdvisory);
+
+router.get('/knowledge', adminExtendedController.getKnowledgeDocs);
+router.post('/knowledge', adminExtendedController.createKnowledgeDoc);
+router.patch('/knowledge/:id/status', adminExtendedController.updateKnowledgeStatus);
+router.delete('/knowledge/:id', adminExtendedController.deleteKnowledgeDoc);
+
+router.get('/staff', adminExtendedController.getStaff);
+router.post('/staff', adminExtendedController.createStaff);
+router.put('/staff/:id', adminExtendedController.updateStaff);
+router.delete('/staff/:id', adminExtendedController.deleteStaff);
+
+router.get('/reports/export', adminExtendedController.exportReportData);
 
 router.get('/platform-feedbacks', adminController.getPlatformFeedbacks);
 router.patch('/platform-feedbacks/:id', adminController.updatePlatformFeedbackStatus);
