@@ -549,7 +549,7 @@ module.exports = {
 };
 
 
-exports.extractShcFromImage = async (req, res) => {
+module.exports.extractShcFromImage = async (req, res) => {
   try {
     if (!req.file?.buffer) {
       return res.status(400).json({ success: false, message: 'Soil Health Card image is required.' });
