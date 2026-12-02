@@ -88,15 +88,15 @@ const SoilHealthCardForm = ({ onAnalysisComplete }) => {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const prof = dataBridgeService.getProfileSnapshot();
-    const s = String(prof.soilType || '').toLowerCase();
+    const prof = dataBridgeService.getProfileSnapshot() || {};
+    const s = String(prof?.soilType || '').toLowerCase();
     let tex = 'LOAM';
     if (s.includes('sandy')) tex = 'SANDY_LOAM';
     else if (s.includes('clay')) tex = 'CLAY_LOAM';
     setForm((prev) => ({
       ...prev,
       soilTexture: tex,
-      targetCrop: prev.targetCrop || prof.primaryCrop || ''
+      targetCrop: prev.targetCrop || prof?.primaryCrop || ''
     }));
   }, []);
 
