@@ -143,6 +143,8 @@ const Community = () => {
 
   useEffect(() => {
     fetchFeed();
+    const timer = setInterval(() => fetchFeed(), 30000);
+    return () => clearInterval(timer);
   }, [selectedCropTag]);
 
   // Handle Direct Photo File Upload for Post with Compression

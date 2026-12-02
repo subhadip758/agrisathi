@@ -547,3 +547,45 @@ module.exports = {
   getObservationOptions,
   deleteSoilAnalysis
 };
+
+
+exports.extractShcFromImage = async (req, res) => {
+  try {
+    if (!req.file?.buffer) {
+      return res.status(400).json({ success: false, message: 'Soil Health Card image is required.' });
+    }
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return res.status(503).json({ success: false, message: 'GEMINI_API_KEY not configured for OCR.' });
+    }
+    const base64 = req.file.buffer.toString('base64');
+    const prompt = `Extract soil test values from this Government Soil Health Card image.
+Return strictly valid JSON (no markdown):
+{
+  "nitrogenKgHa": number or null,
+  "phosphorusKgHa": number or null,
+  "potassiumKgHa": number or null,
+  "ph": number or null,
+  "organicCarbonPct": number or null,
+  "zincPpm": number or null
+}`;
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: req.file.mimetype || 'image/jpeg', data: base64 } }] }],
+          generationConfig: { temperature: 0.1, maxOutputTokens: 300 },
+        }),
+        signal: AbortSignal.timeout(20000),
+      }
+    );
+    const data = await resp.json();
+    const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/gi, '').trim();
+    const parsed = JSON.parse(raw);
+    return res.json({ success: true, extracted: parsed });
+  } catch (err) {
+    return res.status(422).json({ success: false, message: 'Could not read values from image. Please enter manually.' });
+  }
+};

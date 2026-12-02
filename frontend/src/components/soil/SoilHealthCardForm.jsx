@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import soilService from '../../services/soilService';
+import api from '../../services/api';
 import dataBridgeService from '../../services/dataBridgeService';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -120,9 +121,38 @@ const SoilHealthCardForm = ({ onAnalysisComplete }) => {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-4xl mx-auto bg-white rounded-xl shadow-lg p-6 space-y-5">
-      <div className="border-b pb-4">
-        <h2 className="text-2xl font-bold text-emerald-800">{t.title}</h2>
-        <p className="text-sm text-gray-600 mt-1">{t.subtitle}</p>
+      <div className="border-b pb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-bold text-emerald-800">{t.title}</h2>
+          <p className="text-sm text-gray-600 mt-1">{t.subtitle}</p>
+        </div>
+        <label className="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold">
+          📷 Upload SHC Photo (Auto-Fill)
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const fd = new FormData();
+              fd.append('image', file);
+              try {
+                const res = await api.post('/soil/extract-shc', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+                const ex = res.data?.extracted || {};
+                setForm((prev) => ({
+                  ...prev,
+                  nitrogenKgHa: ex.nitrogenKgHa ?? prev.nitrogenKgHa,
+                  phosphorusKgHa: ex.phosphorusKgHa ?? prev.phosphorusKgHa,
+                  potassiumKgHa: ex.potassiumKgHa ?? prev.potassiumKgHa,
+                  ph: ex.ph ?? prev.ph,
+                  organicCarbonPct: ex.organicCarbonPct ?? prev.organicCarbonPct,
+                  zincPpm: ex.zincPpm ?? prev.zincPpm,
+                }));
+              } catch (_) {}
+            }}
+          />
+        </label>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
