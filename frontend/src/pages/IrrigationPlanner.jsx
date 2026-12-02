@@ -8,6 +8,7 @@ import FloatingChatButton from '../components/chatbot/Floatingchatbutton';
 import { useLanguage } from '../context/LanguageContext';
 import irrigationTranslations from '../i18n/irrigation';
 import irrigationService from '../services/irrigationService';
+import dataBridgeService from '../services/dataBridgeService';
 import { saveFarmerSectionInput } from '../utils/farmerContextStore';
 
 const IrrigationPlanner = () => {
@@ -20,6 +21,7 @@ const IrrigationPlanner = () => {
   const [mlPrediction, setMlPrediction] = useState(null);
   const [, setMlRecommendation] = useState(null);
   const [showMLInsights, setShowMLInsights] = useState(false);
+  const [rainAlert, setRainAlert] = useState(null);
 
   // Persistent History State
   const [historyList, setHistoryList] = useState([]);
@@ -73,6 +75,13 @@ const IrrigationPlanner = () => {
 
   useEffect(() => {
     loadHistory();
+    dataBridgeService.getAutoLocationAndWeather()
+      .then((wx) => {
+        if (wx && Number(wx.rainfall || 0) >= 5) {
+          setRainAlert({ rainfall: Number(wx.rainfall), temp: wx.temp, city: wx.city || wx.district || '' });
+        }
+      })
+      .catch(() => {});
     const handleUpdate = () => loadHistory();
     window.addEventListener('agrisathi_irrigation_updated', handleUpdate);
     return () => window.removeEventListener('agrisathi_irrigation_updated', handleUpdate);

@@ -79,12 +79,21 @@ exports.getFeed = async (req, res) => {
   }
 };
 
+function isBlockedCommunityText(text) {
+  const s = String(text || '').toLowerCase();
+  const spamPatterns = [/https?:\/\/bit\.ly/i, /https?:\/\/tinyurl\.com/i, /\b(free money|crypto giveaway|click here to win|lottery)\b/i];
+  return spamPatterns.some((re) => re.test(s));
+}
+
 // ── CREATE Post ─────────────────────────────────────────────────────────────
 exports.createPost = async (req, res) => {
   try {
     const { title, content, postType, images, voiceUrl, cropTag, authorRole, authorName, authorLocation } = req.body;
     if (!content || !content.trim()) {
       return res.status(400).json({ success: false, error: 'Post text or description is required' });
+    }
+    if (isBlockedCommunityText(`${title || ''} ${content}`)) {
+      return res.status(400).json({ success: false, error: 'Post blocked by automated spam/safety filter.' });
     }
 
     const userId = req.user?._id || '650000000000000000000001';
@@ -355,6 +364,9 @@ exports.addComment = async (req, res) => {
 
     if (!content || !content.trim()) {
       return res.status(400).json({ success: false, error: 'Comment text is required' });
+    }
+    if (isBlockedCommunityText(content)) {
+      return res.status(400).json({ success: false, error: 'Comment blocked by automated spam/safety filter.' });
     }
 
     const userId = req.user?._id || '650000000000000000000001';
