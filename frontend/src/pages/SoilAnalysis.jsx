@@ -23,9 +23,10 @@ const SoilAnalysisPage = () => {
     try {
       setLoadingHistory(true);
       const data = await soilService.getSoilHistory();
-      if (Array.isArray(data) && data.length > 0) {
-        setHistory(Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : []);
-        dataBridgeService.saveLatestSoilData(data[0]);
+      const list = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
+      setHistory(list);
+      if (list.length > 0) {
+        dataBridgeService.saveLatestSoilData(list[0]);
       }
     } catch (err) {
       console.error('Failed to load soil history:', err);
