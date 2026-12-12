@@ -85,6 +85,8 @@ const SoilHealthCardForm = ({ onAnalysisComplete }) => {
     targetCrop: ''
   });
   const [analyzing, setAnalyzing] = useState(false);
+  const [extracting, setExtracting] = useState(false);
+  const [shcStatus, setShcStatus] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -127,14 +129,18 @@ const SoilHealthCardForm = ({ onAnalysisComplete }) => {
           <p className="text-sm text-gray-600 mt-1">{t.subtitle}</p>
         </div>
         <label className="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold">
-          📷 Upload SHC Photo (Auto-Fill)
+          {extracting ? '⏳ Reading Photo...' : '📷 Upload SHC / Soil Photo (Auto-Fill)'}
           <input
             type="file"
             accept="image/*"
+            disabled={extracting}
             className="hidden"
             onChange={async (e) => {
               const file = e.target.files?.[0];
               if (!file) return;
+              setExtracting(true);
+              setError('');
+              setShcStatus('');
               const fd = new FormData();
               fd.append('image', file);
               try {
@@ -149,11 +155,17 @@ const SoilHealthCardForm = ({ onAnalysisComplete }) => {
                   organicCarbonPct: ex.organicCarbonPct ?? prev.organicCarbonPct,
                   zincPpm: ex.zincPpm ?? prev.zincPpm,
                 }));
-              } catch (_) {}
+                setShcStatus('Values extracted from photo. Review and click Analyze Soil Health Card.');
+              } catch (err) {
+                setError(err?.response?.data?.message || 'Could not extract values from photo. Please enter manually.');
+              } finally {
+                setExtracting(false);
+              }
             }}
           />
         </label>
       </div>
+      {shcStatus && <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">{shcStatus}</div>}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>

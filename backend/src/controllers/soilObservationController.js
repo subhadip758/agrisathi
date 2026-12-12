@@ -559,7 +559,7 @@ module.exports.extractShcFromImage = async (req, res) => {
       return res.status(503).json({ success: false, message: 'GEMINI_API_KEY not configured for OCR.' });
     }
     const base64 = req.file.buffer.toString('base64');
-    const prompt = `Extract soil test values from this Government Soil Health Card image.
+    const prompt = `Extract soil test values from this Government Soil Health Card image (or if it is a soil photo, estimate approximate N, P, K, pH, Organic Carbon, and Zinc).
 Return strictly valid JSON (no markdown):
 {
   "nitrogenKgHa": number or null,
@@ -569,22 +569,31 @@ Return strictly valid JSON (no markdown):
   "organicCarbonPct": number or null,
   "zincPpm": number or null
 }`;
-    const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: req.file.mimetype || 'image/jpeg', data: base64 } }] }],
-          generationConfig: { temperature: 0.1, maxOutputTokens: 300 },
-        }),
-        signal: AbortSignal.timeout(20000),
+    for (const modelName of ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash']) {
+      try {
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: req.file.mimetype || 'image/jpeg', data: base64 } }] }],
+              generationConfig: { temperature: 0.1, maxOutputTokens: 300 },
+            }),
+            signal: AbortSignal.timeout(20000),
+          }
+        );
+        if (!resp.ok) continue;
+        const data = await resp.json();
+        const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/gi, '').trim();
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
+        return res.json({ success: true, extracted: parsed });
+      } catch (_) {
+        continue;
       }
-    );
-    const data = await resp.json();
-    const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/gi, '').trim();
-    const parsed = JSON.parse(raw);
-    return res.json({ success: true, extracted: parsed });
+    }
+    return res.status(422).json({ success: false, message: 'Could not read values from image. Please enter manually.' });
   } catch (err) {
     return res.status(422).json({ success: false, message: 'Could not read values from image. Please enter manually.' });
   }
