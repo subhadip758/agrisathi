@@ -559,9 +559,17 @@ module.exports.extractShcFromImage = async (req, res) => {
       return res.status(503).json({ success: false, message: 'GEMINI_API_KEY not configured for OCR.' });
     }
     const base64 = req.file.buffer.toString('base64');
-    const prompt = `Extract soil test values from this Government Soil Health Card image (or if it is a soil photo, estimate approximate N, P, K, pH, Organic Carbon, and Zinc).
-Return strictly valid JSON (no markdown):
+    const prompt = `You are a strict OCR validator for Government Soil Health Cards (SHC) and laboratory soil test reports.
+First, verify if this image is actually a printed or digital Government Soil Health Card (SHC) or a laboratory soil test report containing soil test parameters.
+If it is NOT a Soil Health Card or soil lab report (e.g., it is a photo of bare soil/dirt, a plant, a person, a random object, or an unrelated document), DO NOT estimate or guess any values. Return strictly:
 {
+  "isSoilHealthCard": false,
+  "reason": "short 5-10 word description of what the image is"
+}
+
+Only if it IS a Soil Health Card or soil lab report, extract the printed values and return strictly valid JSON (no markdown):
+{
+  "isSoilHealthCard": true,
   "nitrogenKgHa": number or null,
   "phosphorusKgHa": number or null,
   "potassiumKgHa": number or null,
@@ -588,6 +596,15 @@ Return strictly valid JSON (no markdown):
         const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/gi, '').trim();
         const jsonMatch = raw.match(/\{[\s\S]*\}/);
         const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
+        const hasAnyValue = ['nitrogenKgHa', 'phosphorusKgHa', 'potassiumKgHa', 'ph', 'organicCarbonPct', 'zincPpm']
+          .some((k) => parsed[k] !== null && parsed[k] !== undefined && !Number.isNaN(Number(parsed[k])));
+        if (parsed.isSoilHealthCard === false || !hasAnyValue) {
+          return res.status(400).json({
+            success: false,
+            isSoilHealthCard: false,
+            message: 'Please upload a valid Government Soil Health Card (SHC) or soil lab report image. Other photos cannot be used to calculate NPK.',
+          });
+        }
         return res.json({ success: true, extracted: parsed });
       } catch (_) {
         continue;
