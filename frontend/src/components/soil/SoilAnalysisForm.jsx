@@ -226,42 +226,42 @@ const SoilObservationForm = ({ onAnalysisComplete }) => {
               <span className="px-2.5 py-1 rounded-md bg-white border border-emerald-200 text-gray-700">
                 <strong>{ui.chips.profile}:</strong>{' '}
                 {[
-                  connectedData.profile.city,
+                  typeof connectedData.profile.city === 'string' ? connectedData.profile.city : '',
                   connectedData.profile.landSize ? `${connectedData.profile.landSize} ${ui.chips.acre}` : '',
-                  connectedData.profile.primaryCrop,
-                  connectedData.profile.soilType
+                  typeof connectedData.profile.primaryCrop === 'string' ? connectedData.profile.primaryCrop : '',
+                  typeof connectedData.profile.soilType === 'string' ? connectedData.profile.soilType : ''
                 ].filter(Boolean).join(' · ')}
               </span>
             )}
             {connectedData.weather && (
               <span className="px-2.5 py-1 rounded-md bg-white border border-sky-200 text-gray-700">
                 <strong>{ui.chips.weather}:</strong>{' '}
-                {connectedData.weather.temperature}°C · {connectedData.weather.humidity}% · {connectedData.weather.season}
+                {String(connectedData.weather.temperature ?? '--')}°C · {String(connectedData.weather.humidity ?? '--')}% · {String(connectedData.weather.season ?? '')}
               </span>
             )}
             {connectedData.irrigation?.crop && (
               <span className="px-2.5 py-1 rounded-md bg-white border border-blue-200 text-gray-700">
                 <strong>{ui.chips.irrigation}:</strong>{' '}
-                {connectedData.irrigation.crop}{connectedData.irrigation.frequency ? ` (${connectedData.irrigation.frequency})` : ''}
+                {String(connectedData.irrigation.crop)}{connectedData.irrigation.frequency ? ` (${String(connectedData.irrigation.frequency)})` : ''}
               </span>
             )}
-            {connectedData.water?.sourceCount > 0 && (
+            {Number(connectedData.water?.sourceCount) > 0 && (
               <span className="px-2.5 py-1 rounded-md bg-white border border-cyan-200 text-gray-700">
                 <strong>{ui.chips.water}:</strong>{' '}
-                {connectedData.water.sourceCount} {ui.chips.sources}
-                {connectedData.water.sourceTypes?.length ? ` (${connectedData.water.sourceTypes.join(', ')})` : ''}
+                {Number(connectedData.water.sourceCount)} {ui.chips.sources}
+                {Array.isArray(connectedData.water.sourceTypes) && connectedData.water.sourceTypes.length ? ` (${connectedData.water.sourceTypes.join(', ')})` : ''}
               </span>
             )}
             {connectedData.yield?.crop && (
               <span className="px-2.5 py-1 rounded-md bg-white border border-amber-200 text-gray-700">
                 <strong>{ui.chips.yield}:</strong>{' '}
-                {connectedData.yield.crop}{connectedData.yield.predictedYield ? ` (${connectedData.yield.predictedYield})` : ''}
+                {String(connectedData.yield.crop)}{connectedData.yield.predictedYield ? ` (${String(connectedData.yield.predictedYield)})` : ''}
               </span>
             )}
             {connectedData.plantDoctor?.crop && (
               <span className="px-2.5 py-1 rounded-md bg-white border border-rose-200 text-gray-700">
                 <strong>{ui.chips.plantDoctor}:</strong>{' '}
-                {connectedData.plantDoctor.crop} · {connectedData.plantDoctor.healthStatus}
+                {String(connectedData.plantDoctor.crop)} · {String(connectedData.plantDoctor.healthStatus ?? '')}
               </span>
             )}
           </div>
